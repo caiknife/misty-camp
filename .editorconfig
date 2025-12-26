@@ -1,0 +1,49 @@
+root = true
+
+[*]
+#缩进风格：空格
+indent_style = space
+#缩进大小4
+indent_size = 4
+#换行符lf
+end_of_line = lf
+#字符集utf-8
+charset = utf-8
+#是否删除行尾的空格
+trim_trailing_whitespace = true
+#是否在文件的最后插入一个空行
+insert_final_newline = true
+tab_width = 4
+
+[{makefile,Makefile}]
+indent_style = tab
+
+[*.md]
+trim_trailing_whitespace = false
+
+[*.proto]
+indent_size = 2
+tab_width = 2
+
+[*.go]
+ij_go_add_leading_space_to_comments = true
+indent_style = tab
+
+[{*.json,*.js}]
+indent_size = 2
+tab_width = 2
+
+[{*.yml,*.yaml}]
+indent_size = 2
+tab_width = 2
+
+[*.tmpl]
+indent_size = 2
+tab_width = 2
+
+[*.http]
+indent_size = 2
+tab_width = 2
+
+[*.vue]
+indent_size = 2
