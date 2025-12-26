@@ -1,6 +1,7 @@
 <script setup>
 import {reactive} from 'vue'
-import {Greet, Now, ToggleFullScreen, ToggleMaximumSize} from '../../wailsjs/go/main/App'
+import {WindowToggleMaximise} from "@/wailsjs/runtime/runtime";
+import {ToggleFullScreen} from "@/wailsjs/go/main/App";
 
 const data = reactive({
   name: "",
@@ -15,8 +16,8 @@ const data = reactive({
     <div id="result" class="result">{{ data.resultText }} {{ data.time }}</div>
     <div id="input" class="input-box">
       <input id="name" v-model="data.name" autocomplete="off" class="input" type="text"/>
-      <el-button @click="ToggleFullScreen()" type="danger">Toggle Full Screen</el-button>
-      <el-button @click="ToggleMaximumSize()" type="danger">Toggle Maximum Size</el-button>
+      <el-button @click="ToggleFullScreen" type="danger">Toggle Full Screen</el-button>
+      <el-button @click="WindowToggleMaximise()" type="warning">Toggle Maximum Size</el-button>
     </div>
   </main>
 </template>
