@@ -1,7 +1,7 @@
 <script setup>
 import {reactive} from 'vue'
-import {WindowToggleMaximise} from "@/wailsjs/runtime/runtime";
-import {ToggleFullScreen} from "@/wailsjs/go/main/App";
+import {WindowToggleMaximise} from "wailsjs/runtime/runtime";
+import {ToggleFullScreen} from "wailsjs/go/main/App";
 
 const data = reactive({
   name: "",
