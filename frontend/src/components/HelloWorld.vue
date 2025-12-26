@@ -1,15 +1,19 @@
 <script setup>
 import {reactive} from 'vue'
-import {Greet} from '../../wailsjs/go/main/App'
+import {Greet, Now} from '../../wailsjs/go/main/App'
 
 const data = reactive({
   name: "",
   resultText: "Please enter your name below 👇",
+  time: "",
 })
 
 function greet() {
   Greet(data.name).then(result => {
     data.resultText = result
+  })
+  Now().then((result) => {
+    data.time = result
   })
 }
 
@@ -17,7 +21,7 @@ function greet() {
 
 <template>
   <main>
-    <div id="result" class="result">{{ data.resultText }}</div>
+    <div id="result" class="result">{{ data.resultText }} {{ data.time }}</div>
     <div id="input" class="input-box">
       <input id="name" v-model="data.name" autocomplete="off" class="input" type="text"/>
       <button class="btn" @click="greet">Greet</button>
