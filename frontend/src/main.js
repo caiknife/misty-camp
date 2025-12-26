@@ -1,7 +1,7 @@
 import {createApp} from 'vue'
 import {createPinia} from 'pinia'
 import App from './App.vue'
-// import "virtual:windi.css"
+import "virtual:windi.css"
 import ElementPlus, {dayjs} from "element-plus"
 import "element-plus/dist/index.css"
 import * as ElementPlusIconsVue from '@element-plus/icons-vue'
