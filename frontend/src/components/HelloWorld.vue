@@ -1,21 +1,12 @@
 <script setup>
 import {reactive} from 'vue'
-import {Greet, Now} from '../../wailsjs/go/main/App'
+import {Greet, Now, ToggleFullScreen, ToggleMaximumSize} from '../../wailsjs/go/main/App'
 
 const data = reactive({
   name: "",
   resultText: "Please enter your name below 👇",
   time: "",
 })
-
-function greet() {
-  Greet(data.name).then(result => {
-    data.resultText = result
-  })
-  Now().then((result) => {
-    data.time = result
-  })
-}
 
 </script>
 
@@ -24,7 +15,8 @@ function greet() {
     <div id="result" class="result">{{ data.resultText }} {{ data.time }}</div>
     <div id="input" class="input-box">
       <input id="name" v-model="data.name" autocomplete="off" class="input" type="text"/>
-      <button class="btn" @click="greet">Greet</button>
+      <el-button @click="ToggleFullScreen()" type="danger">Toggle Full Screen</el-button>
+      <el-button @click="ToggleMaximumSize()" type="danger">Toggle Maximum Size</el-button>
     </div>
   </main>
 </template>

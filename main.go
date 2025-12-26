@@ -6,6 +6,9 @@ import (
 	"github.com/wailsapp/wails/v2"
 	"github.com/wailsapp/wails/v2/pkg/options"
 	"github.com/wailsapp/wails/v2/pkg/options/assetserver"
+	"github.com/wailsapp/wails/v2/pkg/options/linux"
+	"github.com/wailsapp/wails/v2/pkg/options/mac"
+	"github.com/wailsapp/wails/v2/pkg/options/windows"
 )
 
 //go:embed all:frontend/dist
@@ -17,9 +20,10 @@ func main() {
 
 	// Create application with options
 	err := wails.Run(&options.App{
-		Title:  "misty",
-		Width:  1024,
-		Height: 768,
+		Title:      "misty",
+		Width:      1080,
+		Height:     960,
+		Fullscreen: false,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},
@@ -28,6 +32,9 @@ func main() {
 		Bind: []interface{}{
 			app,
 		},
+		Mac:     &mac.Options{},
+		Windows: &windows.Options{},
+		Linux:   &linux.Options{},
 	})
 
 	if err != nil {

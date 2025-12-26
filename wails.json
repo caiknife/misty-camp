@@ -9,5 +9,9 @@
   "author": {
     "name": "CarvinCai",
     "email": "caiknife@foxmail.com"
+  },
+  "window": {
+    "width": "1080",
+    "height": "960"
   }
 }

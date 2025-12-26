@@ -9,3 +9,11 @@ export function Greet(arg1) {
 export function Now() {
   return window['go']['main']['App']['Now']();
 }
+
+export function ToggleFullScreen() {
+  return window['go']['main']['App']['ToggleFullScreen']();
+}
+
+export function ToggleMaximumSize() {
+  return window['go']['main']['App']['ToggleMaximumSize']();
+}
