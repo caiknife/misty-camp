@@ -1,5 +1,12 @@
 <script setup>
-import {reactive} from "vue";
+import {onMounted, reactive} from "vue";
+import {
+  DefaultPreference,
+  GetPreference,
+  SavePreference,
+  SelectDownloadPath
+} from "wailsjs/go/services/preferenceService";
+import {message, notification} from "@/utils/message.js";
 
 const pref = reactive({
   currentDownloadPath: "",
@@ -10,6 +17,42 @@ const pref = reactive({
 
 const loading = reactive({
   savPref: false
+})
+
+const selectDownloadPath = async () => {
+  try {
+    pref.currentDownloadPath = await SelectDownloadPath()
+  } catch (error) {
+    message(error)
+  }
+}
+
+const defaultPreference = async () => {
+  try {
+    let resp = await DefaultPreference()
+    notification(resp)
+  } catch (error) {
+    message(error)
+  }
+}
+
+const savePreference = async () => {
+  try {
+    let resp = await SavePreference(pref.currentDownloadPath)
+    notification(resp)
+  } catch (error) {
+    message(error)
+  }
+}
+
+onMounted(async () => {
+  try {
+    let resp = await GetPreference()
+    Object.assign(pref, resp.data)
+    notification(resp)
+  } catch (error) {
+    message(error)
+  }
 })
 </script>
 
@@ -27,14 +70,14 @@ const loading = reactive({
         <div class="flex items-center space-x-3">
           <el-input
             v-model="pref.currentDownloadPath"
-            placeholder="请选择保存目录"
+            placeholder="请选择下载路径"
             readonly
             size="large"
           />
           <el-button
             type="primary"
             icon="FolderOpened"
-            @click=""
+            @click="selectDownloadPath()"
             size="large"
           >
             选择文件夹
@@ -132,8 +175,8 @@ const loading = reactive({
 
     <!-- 操作按钮 -->
     <div class="flex justify-end space-x-4 pt-4 border-t border-gray-200">
-      <el-button v-loading="loading.savPref" size="large" @click="">恢复默认</el-button>
-      <el-button v-loading="loading.savPref" type="primary" size="large" @click="">保存设置</el-button>
+      <el-button v-loading="loading.savPref" size="large" @click="defaultPreference()">恢复默认</el-button>
+      <el-button v-loading="loading.savPref" type="primary" size="large" @click="savePreference()">保存设置</el-button>
     </div>
   </div>
 </template>
