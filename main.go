@@ -9,10 +9,14 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/linux"
 	"github.com/wailsapp/wails/v2/pkg/options/mac"
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
+
+	"misty/backend/enums"
 )
 
 //go:embed all:frontend/dist
 var assets embed.FS
+
+const appName = "Misty"
 
 func main() {
 	// Create an instance of the app structure
@@ -20,17 +24,20 @@ func main() {
 
 	// Create application with options
 	err := wails.Run(&options.App{
-		Title:      "misty",
-		Width:      1080,
-		Height:     960,
+		Title:      appName,
+		Width:      1024,
+		Height:     768,
 		Fullscreen: false,
 		AssetServer: &assetserver.Options{
 			Assets: assets,
 		},
 		BackgroundColour: &options.RGBA{R: 27, G: 38, B: 54, A: 1},
 		OnStartup:        app.startup,
-		Bind: []interface{}{
+		Bind: []any{
 			app,
+		},
+		EnumBind: []any{
+			enums.AllEvents,
 		},
 		Mac:     &mac.Options{},
 		Windows: &windows.Options{},
