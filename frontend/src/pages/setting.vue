@@ -30,7 +30,8 @@ const selectDownloadPath = async () => {
 const defaultPreference = async () => {
   try {
     let resp = await DefaultPreference()
-    notification(resp)
+    await getPreference()
+    notification("配置还原成功")
   } catch (error) {
     message(error)
   }
@@ -38,21 +39,24 @@ const defaultPreference = async () => {
 
 const savePreference = async () => {
   try {
-    let resp = await SavePreference(pref.currentDownloadPath)
-    notification(resp)
+    let resp = await SavePreference(pref)
+    notification("配置保存成功")
+  } catch (error) {
+    message(error)
+  }
+}
+
+const getPreference = async () => {
+  try {
+    let resp = await GetPreference()
+    Object.assign(pref, resp.data)
   } catch (error) {
     message(error)
   }
 }
 
 onMounted(async () => {
-  try {
-    let resp = await GetPreference()
-    Object.assign(pref, resp.data)
-    notification(resp)
-  } catch (error) {
-    message(error)
-  }
+ await getPreference()
 })
 </script>
 

@@ -14,7 +14,11 @@ type localStorage struct {
 
 func NewLocalStorage(fileName string) *localStorage {
 	dir, _ := os.UserHomeDir()
-	return &localStorage{ConfPath: filepath.Join(dir, ".misty", fileName)}
+	confDir := path.Join(dir, ".misty")
+	if !fileutil.IsExist(confDir) {
+		_ = fileutil.CreateDir(confDir)
+	}
+	return &localStorage{ConfPath: filepath.Join(confDir, fileName)}
 }
 
 func (l *localStorage) Load() ([]byte, error) {
@@ -30,10 +34,7 @@ func (l *localStorage) Store(data []byte) error {
 	if err := ensureDirExists(dir); err != nil {
 		return err
 	}
-	if !fileutil.IsExist(l.ConfPath) {
-		fileutil.CreateFile(l.ConfPath)
-	}
-	if err := os.WriteFile(l.ConfPath, data, 0777); err != nil {
+	if err := fileutil.WriteBytesToFile(l.ConfPath, data); err != nil {
 		return err
 	}
 	return nil

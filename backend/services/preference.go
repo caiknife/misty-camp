@@ -10,15 +10,15 @@ import (
 )
 
 type preferenceService struct {
-	pref *storages.PreferenceStorage
-	ctx  context.Context
+	store *storages.PreferenceStorage
+	ctx   context.Context
 }
 
 var pref *preferenceService
 
 func init() {
 	pref = &preferenceService{
-		pref: storages.NewPreferenceStorage(),
+		store: storages.NewPreferenceStorage(),
 	}
 }
 
@@ -32,12 +32,12 @@ func (ps *preferenceService) start(ctx context.Context) {
 
 func (ps *preferenceService) GetPreference() *types.Response {
 	resp := &types.Response{}
-	resp.Data = ps.pref.Get()
+	resp.Data = ps.store.Get()
 	return resp
 }
 
 func (ps *preferenceService) SavePreference(pref *types.Preference) (*types.Response, error) {
-	err := ps.pref.Set(pref)
+	err := ps.store.Set(pref)
 	if err != nil {
 		return nil, err
 	}
@@ -46,7 +46,7 @@ func (ps *preferenceService) SavePreference(pref *types.Preference) (*types.Resp
 }
 
 func (ps *preferenceService) DefaultPreference() (*types.Response, error) {
-	pref := ps.pref.DefaultPreference()
+	pref := ps.store.DefaultPreference()
 	return ps.SavePreference(pref)
 }
 

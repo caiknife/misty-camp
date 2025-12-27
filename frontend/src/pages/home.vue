@@ -26,7 +26,7 @@
         <div class="flex space-x-3">
           <el-input
             v-model="downloadUrl"
-            placeholder="请输入要下载的文件地址 (支持 HTTP/HTTPS/FTP)"
+            placeholder="请输入BandCamp专辑或单曲页面地址"
             size="large"
             clearable
           >
@@ -70,7 +70,8 @@
           <p>暂无下载记录</p>
         </div>
         <div class="space-y-3">
-          <div class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
+          <div
+            class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
             <i class="mt-1 mr-3 el-message-icon--success text-green-500"></i>
             <div class="flex-1">
               <div class="flex justify-between items-start">
@@ -80,7 +81,8 @@
               <p class="text-sm text-gray-600 mt-1">message</p>
             </div>
           </div>
-          <div class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
+          <div
+            class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
             <i class="mt-1 mr-3 el-message-icon--error text-red-500"></i>
             <div class="flex-1">
               <div class="flex justify-between items-start">
@@ -90,7 +92,8 @@
               <p class="text-sm text-gray-600 mt-1">message</p>
             </div>
           </div>
-          <div class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
+          <div
+            class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
             <i class="mt-1 mr-3 el-message-icon--info text-blue-500"></i>
             <div class="flex-1">
               <div class="flex justify-between items-start">
@@ -107,7 +110,12 @@
 </template>
 
 <script setup>
-import {reactive} from "vue";
+import {onMounted, onUnmounted, reactive, ref} from "vue";
+import {GetPreference} from "wailsjs/go/services/preferenceService";
+import {message} from "@/utils/message.js";
+import {EventsOffAll} from "wailsjs/runtime/runtime.js";
+
+const downloadUrl = ref("")
 
 const pref = reactive({
   currentDownloadPath: "",
@@ -115,6 +123,23 @@ const pref = reactive({
 
 const loading = reactive({
   download: false,
+})
+
+const getPreference = async () => {
+  try {
+    let resp = await GetPreference()
+    Object.assign(pref, resp.data)
+  } catch (error) {
+    message(error)
+  }
+}
+
+onMounted(async () => {
+  await getPreference()
+})
+
+onUnmounted(() => {
+  EventsOffAll()
 })
 </script>
 
