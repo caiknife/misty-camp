@@ -16,7 +16,7 @@ const pref = reactive({
 })
 
 const loading = reactive({
-  savPref: false
+  savePref: false
 })
 
 const selectDownloadPath = async () => {
@@ -28,30 +28,39 @@ const selectDownloadPath = async () => {
 }
 
 const defaultPreference = async () => {
+  loading.savePref = true
   try {
     let resp = await DefaultPreference()
     await getPreference()
     notification("配置还原成功")
   } catch (error) {
     message(error)
+  } finally {
+    loading.savePref = false
   }
 }
 
 const savePreference = async () => {
+  loading.savePref = true
   try {
     let resp = await SavePreference(pref)
     notification("配置保存成功")
   } catch (error) {
     message(error)
+  } finally {
+    loading.savePref = false
   }
 }
 
 const getPreference = async () => {
+  loading.savePref = true
   try {
     let resp = await GetPreference()
     Object.assign(pref, resp)
   } catch (error) {
     message(error)
+  } finally {
+    loading.savePref = false
   }
 }
 
@@ -179,8 +188,8 @@ onMounted(async () => {
 
     <!-- 操作按钮 -->
     <div class="flex justify-end space-x-4 pt-4 border-t border-gray-200">
-      <el-button v-loading="loading.savPref" size="large" @click="defaultPreference()">恢复默认</el-button>
-      <el-button v-loading="loading.savPref" type="primary" size="large" @click="savePreference()">保存设置</el-button>
+      <el-button v-loading="loading.savePref" size="large" @click="defaultPreference()">恢复默认</el-button>
+      <el-button v-loading="loading.savePref" type="primary" size="large" @click="savePreference()">保存设置</el-button>
     </div>
   </div>
 </template>

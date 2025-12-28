@@ -23,6 +23,7 @@ const appName = "Misty - A BandCamp Download Tool"
 func main() {
 
 	prefService := services.Preference()
+	downloadService := services.Download()
 
 	// Create application with options
 	err := wails.Run(&options.App{
@@ -39,6 +40,7 @@ func main() {
 		},
 		Bind: []any{
 			prefService,
+			downloadService,
 		},
 		EnumBind: []any{
 			enums.AllEvents,

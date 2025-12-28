@@ -40,7 +40,7 @@
             size="large"
             icon="Download"
             :loading="loading.download"
-            @click=""
+            @click="startDownload"
             class="whitespace-nowrap"
           >
             开始下载
@@ -114,6 +114,7 @@ import {onMounted, onUnmounted, reactive, ref} from "vue";
 import {GetPreference} from "wailsjs/go/services/preferenceService";
 import {message} from "@/utils/message.js";
 import {EventsOffAll} from "wailsjs/runtime/runtime.js";
+import {StartDownload} from "wailsjs/go/services/downloadService.js";
 
 const downloadUrl = ref("")
 
@@ -131,6 +132,17 @@ const getPreference = async () => {
     Object.assign(pref, resp)
   } catch (error) {
     message(error)
+  }
+}
+
+const startDownload = async () => {
+  loading.download = true;
+  try {
+    let resp = await StartDownload()
+  } catch (error) {
+    message(error)
+  } finally {
+    loading.download = false;
   }
 }
 
