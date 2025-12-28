@@ -4,7 +4,8 @@ import (
 	"log"
 	"sync"
 
-	"misty/backend/fjson"
+	"github.com/caiknife/mp3lister/lib/fjson"
+
 	"misty/backend/types"
 )
 

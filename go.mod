@@ -8,7 +8,6 @@ require (
 	github.com/caiknife/ncmdl/v2 v2.3.1
 	github.com/duke-git/lancet/v2 v2.3.8
 	github.com/gocolly/colly/v2 v2.3.0
-	github.com/json-iterator/go v1.1.12
 	github.com/panjf2000/ants/v2 v2.10.0
 	github.com/pkg/errors v0.9.1
 	github.com/samber/lo v1.49.1
@@ -35,6 +34,7 @@ require (
 	github.com/google/uuid v1.6.0 // indirect
 	github.com/gorilla/websocket v1.5.3 // indirect
 	github.com/jchv/go-winloader v0.0.0-20210711035445-715c2860da7e // indirect
+	github.com/json-iterator/go v1.1.12 // indirect
 	github.com/kennygrant/sanitize v1.2.4 // indirect
 	github.com/labstack/echo/v4 v4.13.3 // indirect
 	github.com/labstack/gommon v0.4.2 // indirect
