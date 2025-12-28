@@ -128,7 +128,7 @@ const loading = reactive({
 const getPreference = async () => {
   try {
     let resp = await GetPreference()
-    Object.assign(pref, resp.data)
+    Object.assign(pref, resp)
   } catch (error) {
     message(error)
   }

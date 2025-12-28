@@ -352,6 +352,18 @@ const downloadLogs = ref([
     title: '初始化完成',
     message: '下载助手已准备就绪，可以开始下载任务',
     time: '10:30:25'
+  },
+  {
+    type: 'success',
+    title: '初始化完成',
+    message: '下载助手已准备就绪，可以开始下载任务',
+    time: '10:30:25'
+  },
+  {
+    type: 'error',
+    title: '初始化完成',
+    message: '下载助手已准备就绪，可以开始下载任务',
+    time: '10:30:25'
   }
 ])
 
