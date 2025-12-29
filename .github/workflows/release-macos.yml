@@ -90,7 +90,7 @@ jobs:
 
       - name: Compress portable binary
         working-directory: ./build/bin
-        run: tar -zcvf "Misty.app" "Misty_Portable_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.tar.gz"
+        run: tar -zcvf "Misty_Portable_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.tar.gz" "Misty.app"
 
       - name: Upload release asset (Portable)
         uses: softprops/action-gh-release@v1
