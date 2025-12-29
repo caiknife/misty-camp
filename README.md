@@ -2,6 +2,6 @@
 
 ---
 
-<img alt="screenshot" src="screenshots/home.png.png">
+<img alt="screenshot" src="screenshots/home.png">
 
-<img alt="screenshot" src="screenshots/setting.png.png">
+<img alt="screenshot" src="screenshots/setting.png">
