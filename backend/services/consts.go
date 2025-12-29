@@ -1,11 +1,7 @@
-package bcdl
+package services
 
 import (
 	"github.com/caiknife/mp3lister/lib/types"
-)
-
-const (
-	localProxy = "socks5://127.0.0.1:7897"
 )
 
 const (

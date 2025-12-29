@@ -1,25 +1,32 @@
-package bcdl
+package services
 
 import (
+	"context"
 	"fmt"
 	"strings"
 
 	"github.com/caiknife/mp3lister/lib/fjson"
 	"github.com/caiknife/mp3lister/lib/types"
 	"github.com/caiknife/ncmdl/v2"
+	"github.com/go-resty/resty/v2"
 	"github.com/gocolly/colly/v2"
 	"github.com/pkg/errors"
 	"github.com/samber/lo"
+
+	"misty/backend/storages"
 )
 
 type Album struct {
 	Title         string                     `json:"title"`
 	Artist        string                     `json:"artist"`
-	Cover         string                     `json:"album"`
-	URL           string                     `json:"link"`
+	Cover         string                     `json:"cover"`
+	URL           string                     `json:"url"`
 	DownloadItems types.Slice[*DownloadItem] `json:"download_items"`
 
-	c *colly.Collector
+	c     *colly.Collector
+	r     *resty.Client
+	ctx   context.Context
+	store *storages.PreferenceStorage
 }
 
 func (a *Album) String() string {
@@ -27,19 +34,30 @@ func (a *Album) String() string {
 	return toString
 }
 
-func NewAlbum(link string) *Album {
-	album := &Album{URL: link, DownloadItems: types.Slice[*DownloadItem]{}}
+func NewAlbum(link string, ctx context.Context) *Album {
+	album := &Album{
+		ctx:   ctx,
+		store: storages.NewPreferenceStorage(),
+
+		URL:           link,
+		DownloadItems: types.Slice[*DownloadItem]{},
+	}
+	album.initResty()
 	album.initCollector()
 	return album
 }
 
 func (a *Album) Fetch() error {
-	if a.c == nil {
-		a.initCollector()
+	pref := a.store.Get()
+	if pref.UseProxy && pref.ProxyURL != "" {
+		err := a.c.SetProxy(pref.ProxyURL)
+		if err != nil {
+			return errors.WithMessage(err, "设置代理异常，请检查")
+		}
 	}
 	err := a.c.Visit(a.URL)
 	if err != nil {
-		err = errors.WithMessage(err, "visit url error")
+		err = errors.WithMessage(err, "抓取页面失败，请重试")
 		return err
 	}
 	return nil
@@ -52,12 +70,17 @@ func (a *Album) Info() string {
 	return fmt.Sprintf("艺人[%s] 专辑[%s] 曲目[%s]", a.Artist, a.Title, strings.Join(songList, ", "))
 }
 
+func (a *Album) initResty() {
+	a.r = resty.New()
+}
+
 func (a *Album) initCollector() {
 	a.c = colly.NewCollector()
 
 	a.c.OnRequest(func(r *colly.Request) {
 		ncmdl.AppLogger.Infoln("正在解析专辑", r.URL.String())
 	})
+
 	a.c.OnHTML("div#name-section", func(e *colly.HTMLElement) {
 		albumTitle := e.ChildText("h2.trackTitle")
 		albumArtist := e.ChildText("h3 > span > a")

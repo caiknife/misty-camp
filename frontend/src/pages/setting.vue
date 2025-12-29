@@ -21,7 +21,8 @@ const loading = reactive({
 
 const selectDownloadPath = async () => {
   try {
-    pref.currentDownloadPath = await SelectDownloadPath()
+    let path = await SelectDownloadPath()
+    pref.currentDownloadPath = path ? path : pref.currentDownloadPath
   } catch (error) {
     message(error)
   }
@@ -65,7 +66,7 @@ const getPreference = async () => {
 }
 
 onMounted(async () => {
- await getPreference()
+  await getPreference()
 })
 </script>
 

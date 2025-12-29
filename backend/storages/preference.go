@@ -1,7 +1,6 @@
 package storages
 
 import (
-	"log"
 	"sync"
 
 	"github.com/caiknife/mp3lister/lib/fjson"
@@ -16,7 +15,7 @@ type PreferenceStorage struct {
 
 func NewPreferenceStorage() *PreferenceStorage {
 	storage := NewLocalStorage("pref.json")
-	log.Printf("preferences path: %s\n", storage.ConfPath)
+	// log.Printf("preferences path: %s\n", storage.ConfPath)
 	return &PreferenceStorage{
 		storage: storage,
 	}

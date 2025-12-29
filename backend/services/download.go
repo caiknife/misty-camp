@@ -2,9 +2,7 @@ package services
 
 import (
 	"context"
-	"errors"
 
-	"misty/backend/bcdl"
 	"misty/backend/storages"
 )
 
@@ -30,12 +28,13 @@ func (ds *downloadService) start(ctx context.Context) {
 }
 
 func (ds *downloadService) StartDownload(url string) (string, error) {
-	if bcdl.IsAlbumLink(url) {
-
-	} else if bcdl.IsSongLink(url) {
-
-	} else {
-		return "", errors.New("请输入正确的BandCamp链接地址")
+	task, err := NewTask(url, ds.ctx)
+	if err != nil {
+		return "", err
+	}
+	err = task.Start()
+	if err != nil {
+		return "", err
 	}
 	return "", nil
 }

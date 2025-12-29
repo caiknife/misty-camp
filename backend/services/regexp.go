@@ -1,4 +1,4 @@
-package bcdl
+package services
 
 import (
 	"regexp"
