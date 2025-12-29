@@ -95,42 +95,42 @@ jobs:
       #          AC_USERNAME: ${{ secrets.AC_USERNAME }}
       #          AC_PASSWORD: ${{ secrets.AC_PASSWORD }}
 
-      - name: Checkout create-image
-        uses: actions/checkout@v2
-        with:
-          repository: create-dmg/create-dmg
-          path: ./build/create-dmg
-          ref: master
-
-      - name: Build macOS DMG
-        shell: bash
-        working-directory: ./build
-        run: |
-          mv bin/misty.app "bin/Misty.app"
-          ./create-dmg/create-dmg \
-            --no-internet-enable \
-            --volname "Misty" \
-            --volicon "bin/Misty.app/Contents/Resources/iconfile.icns" \
-            --background "dmg/background.tiff" \
-            --text-size 12 \
-            --window-pos 400 400 \
-            --window-size 660 450 \
-            --icon-size 80 \
-            --icon "Misty.app" 180 180 \
-            --hide-extension "Misty.app" \
-            --app-drop-link 480 180 \
-            --add-file "Repair" "dmg/fix-app" 230 290 \
-            --add-file "损坏修复" "dmg/fix-app_zh" 430 290 \
-            "bin/Misty-${{ steps.normalise_platform.outputs.tag }}.dmg" \
-            "bin"
-
-      - name: Rename dmg
-        working-directory: ./build/bin
-        run: mv "Misty-${{ steps.normalise_platform.outputs.tag }}.dmg" "Misty_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.dmg"
-
-      - name: Upload release asset (DMG Package)
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: v${{ steps.normalise_version.outputs.version }}
-          files: ./build/bin/Misty_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.dmg
-          token: ${{ secrets.GITHUB_TOKEN }}
+#      - name: Checkout create-image
+#        uses: actions/checkout@v2
+#        with:
+#          repository: create-dmg/create-dmg
+#          path: ./build/create-dmg
+#          ref: master
+#
+#      - name: Build macOS DMG
+#        shell: bash
+#        working-directory: ./build
+#        run: |
+#          mv bin/misty.app "bin/Misty.app"
+#          ./create-dmg/create-dmg \
+#            --no-internet-enable \
+#            --volname "Misty" \
+#            --volicon "bin/Misty.app/Contents/Resources/iconfile.icns" \
+#            --background "dmg/background.tiff" \
+#            --text-size 12 \
+#            --window-pos 400 400 \
+#            --window-size 660 450 \
+#            --icon-size 80 \
+#            --icon "Misty.app" 180 180 \
+#            --hide-extension "Misty.app" \
+#            --app-drop-link 480 180 \
+#            --add-file "Repair" "dmg/fix-app" 230 290 \
+#            --add-file "损坏修复" "dmg/fix-app_zh" 430 290 \
+#            "bin/Misty-${{ steps.normalise_platform.outputs.tag }}.dmg" \
+#            "bin"
+#
+#      - name: Rename dmg
+#        working-directory: ./build/bin
+#        run: mv "Misty-${{ steps.normalise_platform.outputs.tag }}.dmg" "Misty_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.dmg"
+#
+#      - name: Upload release asset (DMG Package)
+#        uses: softprops/action-gh-release@v1
+#        with:
+#          tag_name: v${{ steps.normalise_version.outputs.version }}
+#          files: ./build/bin/Misty_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.dmg
+#          token: ${{ secrets.GITHUB_TOKEN }}

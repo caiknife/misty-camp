@@ -101,27 +101,27 @@ jobs:
           files: ./build/bin/Misty_Portable_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.zip
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build Windows NSIS installer
-        shell: bash
-        run: |
-          CGO_ENABLED=1 wails build -clean -platform ${{ matrix.platform }} \
-          -nsis -webview2 embed \
-          -ldflags "-X main.version=v${{ steps.normalise_version.outputs.version }}"
-
-      - name: Sign the installer
-        uses: dlemstra/code-sign-action@v1
-        with:
-          certificate: ${{ secrets.WIN_SIGNING_CERT }}
-          password: ${{ secrets.WIN_SIGNING_CERT_PASSWORD }}
-          folder: ./build/bin
-
-      - name: Rename installer
-        working-directory: ./build/bin
-        run: Rename-Item -Path "Misty.exe" -NewName "Misty_Setup_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.exe"
-
-      - name: Upload release asset (Installer)
-        uses: softprops/action-gh-release@v1
-        with:
-          tag_name: v${{ steps.normalise_version.outputs.version }}
-          files: ./build/bin/Misty_Setup_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.exe
-          token: ${{ secrets.GITHUB_TOKEN }}
+#      - name: Build Windows NSIS installer
+#        shell: bash
+#        run: |
+#          CGO_ENABLED=1 wails build -clean -platform ${{ matrix.platform }} \
+#          -nsis -webview2 embed \
+#          -ldflags "-X main.version=v${{ steps.normalise_version.outputs.version }}"
+#
+#      - name: Sign the installer
+#        uses: dlemstra/code-sign-action@v1
+#        with:
+#          certificate: ${{ secrets.WIN_SIGNING_CERT }}
+#          password: ${{ secrets.WIN_SIGNING_CERT_PASSWORD }}
+#          folder: ./build/bin
+#
+#      - name: Rename installer
+#        working-directory: ./build/bin
+#        run: Rename-Item -Path "Misty.exe" -NewName "Misty_Setup_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.exe"
+#
+#      - name: Upload release asset (Installer)
+#        uses: softprops/action-gh-release@v1
+#        with:
+#          tag_name: v${{ steps.normalise_version.outputs.version }}
+#          files: ./build/bin/Misty_Setup_${{ steps.normalise_version.outputs.version }}_${{ steps.normalise_platform.outputs.tag }}.exe
+#          token: ${{ secrets.GITHUB_TOKEN }}
