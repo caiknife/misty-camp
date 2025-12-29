@@ -50,8 +50,9 @@ func NewTask(link string, ctx context.Context) (*Task, error) {
 		LinkType: linkType,
 		Link:     link,
 
-		ctx: ctx,
-		r:   resty.New(),
+		ctx:   ctx,
+		r:     resty.New(),
+		store: storages.NewPreferenceStorage(),
 	}
 
 	return t, nil
@@ -144,7 +145,7 @@ func (t *Task) downloadFile(url string, item *DownloadItem) error {
 		}
 	}
 
-	mp3File := filepath.Join(path, item.SaveFileName())
+	mp3File := filepath.Join(path, item.FileName())
 	if fileutil.IsExist(mp3File) {
 		// 下载文件已经存在，发个通知
 		m := types2.NewMessage("文件已存在", fmt.Sprintf("%s 文件已经存在", item.FileName()))

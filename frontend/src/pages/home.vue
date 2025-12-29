@@ -65,42 +65,20 @@
       </template>
 
       <div class="bg-gray-50 rounded-lg p-4">
-        <div class="text-center py-8 text-gray-400">
+        <div v-if="downloadLogs.length===0" class="text-center py-8 text-gray-400">
           <i class="el-icon-document text-4xl mb-3 opacity-30"></i>
           <p>暂无下载记录</p>
         </div>
-        <div class="space-y-3">
-          <div
-            class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
+        <div v-else class="space-y-3">
+          <div v-for="(log, index) in downloadLogs" :key="index"
+               class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
             <i class="mt-1 mr-3 el-message-icon--success text-green-500"></i>
             <div class="flex-1">
               <div class="flex justify-between items-start">
-                <span class="font-medium text-gray-800">title</span>
-                <span class="text-xs text-gray-500">time</span>
+                <span class="font-medium text-gray-800">{{ log.title }}</span>
+                <span class="text-xs text-gray-500">{{ log.time }}</span>
               </div>
-              <p class="text-sm text-gray-600 mt-1">message</p>
-            </div>
-          </div>
-          <div
-            class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
-            <i class="mt-1 mr-3 el-message-icon--error text-red-500"></i>
-            <div class="flex-1">
-              <div class="flex justify-between items-start">
-                <span class="font-medium text-gray-800">title</span>
-                <span class="text-xs text-gray-500">time</span>
-              </div>
-              <p class="text-sm text-gray-600 mt-1">message</p>
-            </div>
-          </div>
-          <div
-            class="flex items-start p-3 bg-white rounded-lg border border-gray-100 hover:border-blue-200 transition-colors">
-            <i class="mt-1 mr-3 el-message-icon--info text-blue-500"></i>
-            <div class="flex-1">
-              <div class="flex justify-between items-start">
-                <span class="font-medium text-gray-800">title</span>
-                <span class="text-xs text-gray-500">time</span>
-              </div>
-              <p class="text-sm text-gray-600 mt-1">message</p>
+              <p class="text-sm text-gray-600 mt-1">{{ log.message }}</p>
             </div>
           </div>
         </div>
@@ -112,12 +90,16 @@
 <script setup>
 import {onMounted, onUnmounted, reactive, ref} from "vue";
 import {GetPreference} from "wailsjs/go/services/preferenceService";
-import {message} from "@/utils/message.js";
+import {message, notification} from "@/utils/message.js";
 import {EventsOffAll, EventsOn} from "wailsjs/runtime/runtime.js";
 import {StartDownload} from "wailsjs/go/services/downloadService.js";
 import {enums} from "wailsjs/go/models.ts";
 
 const downloadUrl = ref("")
+
+const downloadLogs = ref([
+  {title: "", message: "", time: ""},
+])
 
 const pref = reactive({
   currentDownloadPath: "",
@@ -137,9 +119,11 @@ const getPreference = async () => {
 }
 
 const startDownload = async () => {
+  downloadLogs.value = []
   loading.download = true;
   try {
     let resp = await StartDownload(downloadUrl.value);
+    notification("下载成功")
   } catch (error) {
     message(error)
   } finally {
@@ -148,13 +132,17 @@ const startDownload = async () => {
 }
 
 onMounted(async () => {
+  downloadLogs.value = []
+
   await getPreference()
-  
+
   EventsOn(enums.Event.Download, (data) => {
-    console.log(data)
+    let result = JSON.parse(data)
+    downloadLogs.value.push(result)
   })
   EventsOn(enums.Event.Errors, (data) => {
-    console.log(data)
+    let result = JSON.parse(data)
+    message(result.message)
   })
 })
 
