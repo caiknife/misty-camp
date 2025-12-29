@@ -7,7 +7,6 @@ import (
 	"github.com/caiknife/mp3lister/lib/fjson"
 	"github.com/caiknife/mp3lister/lib/types"
 	"github.com/caiknife/ncmdl/v2"
-	"github.com/go-resty/resty/v2"
 	"github.com/gocolly/colly/v2"
 	"github.com/pkg/errors"
 	"github.com/samber/lo"
@@ -24,7 +23,6 @@ type Song struct {
 	DownloadItems types.Slice[*DownloadItem] `json:"download_items"`
 
 	c     *colly.Collector
-	r     *resty.Client
 	ctx   context.Context
 	store *storages.PreferenceStorage
 }
@@ -42,7 +40,6 @@ func NewSong(link string, ctx context.Context) *Song {
 		URL:           link,
 		DownloadItems: types.Slice[*DownloadItem]{},
 	}
-	song.initResty()
 	song.initCollector()
 	return song
 }
@@ -66,10 +63,6 @@ func (s *Song) Fetch() error {
 
 func (s *Song) Info() string {
 	return fmt.Sprintf("艺人[%s] 专辑[%s] 曲目[%s]", s.Artist, s.Album, s.Title)
-}
-
-func (s *Song) initResty() {
-	s.r = resty.New()
 }
 
 func (s *Song) initCollector() {

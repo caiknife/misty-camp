@@ -40,7 +40,7 @@
             size="large"
             icon="Download"
             :loading="loading.download"
-            @click="startDownload"
+            @click="startDownload()"
             class="whitespace-nowrap"
           >
             开始下载
@@ -138,7 +138,7 @@ const getPreference = async () => {
 const startDownload = async () => {
   loading.download = true;
   try {
-    let resp = await StartDownload()
+    let resp = await StartDownload(downloadUrl.value);
   } catch (error) {
     message(error)
   } finally {
