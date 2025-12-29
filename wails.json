@@ -13,5 +13,12 @@
   "window": {
     "width": "1080",
     "height": "960"
+  },
+  "info": {
+    "companyName": "Cai Craft",
+    "productName": "Misty",
+    "productVersion": "1.0.0",
+    "copyright": "Copyright © 2025",
+    "comments": "Misty - A BandCamp Download Tool"
   }
 }
