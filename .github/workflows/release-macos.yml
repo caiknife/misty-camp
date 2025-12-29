@@ -1,14 +1,9 @@
 name: Release macOS App
 
 on:
-  release:
-    types: [ published ]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Version tag'
-        required: true
-        default: '1.0.0'
+  push:
+    tags:
+      - 'v*'  # 仅在推送类似 v1.0.0 的标签时触发
 
 jobs:
   release:
