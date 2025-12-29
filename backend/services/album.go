@@ -11,8 +11,11 @@ import (
 	"github.com/gocolly/colly/v2"
 	"github.com/pkg/errors"
 	"github.com/samber/lo"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"misty/backend/enums"
 	"misty/backend/storages"
+	types2 "misty/backend/types"
 )
 
 type Album struct {
@@ -72,6 +75,8 @@ func (a *Album) initCollector() {
 
 	a.c.OnRequest(func(r *colly.Request) {
 		ncmdl.AppLogger.Infoln("正在解析专辑", r.URL.String())
+		m := types2.NewMessage("解析", fmt.Sprintf("正在解析专辑 %s", r.URL.String()))
+		runtime.EventsEmit(a.ctx, enums.Download.String(), m.String())
 	})
 
 	a.c.OnHTML("div#name-section", func(e *colly.HTMLElement) {

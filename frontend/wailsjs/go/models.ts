@@ -1,9 +1,8 @@
 export namespace enums {
 	
 	export enum Event {
-	    TaskStart = "task-start",
-	    TaskFinish = "task-finish",
-	    FileDownload = "file-download",
+	    Download = "download",
+	    Errors = "errors",
 	}
 
 }

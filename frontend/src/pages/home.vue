@@ -113,8 +113,9 @@
 import {onMounted, onUnmounted, reactive, ref} from "vue";
 import {GetPreference} from "wailsjs/go/services/preferenceService";
 import {message} from "@/utils/message.js";
-import {EventsOffAll} from "wailsjs/runtime/runtime.js";
+import {EventsOffAll, EventsOn} from "wailsjs/runtime/runtime.js";
 import {StartDownload} from "wailsjs/go/services/downloadService.js";
+import {enums} from "wailsjs/go/models.ts";
 
 const downloadUrl = ref("")
 
@@ -148,6 +149,13 @@ const startDownload = async () => {
 
 onMounted(async () => {
   await getPreference()
+  
+  EventsOn(enums.Event.Download, (data) => {
+    console.log(data)
+  })
+  EventsOn(enums.Event.Errors, (data) => {
+    console.log(data)
+  })
 })
 
 onUnmounted(() => {

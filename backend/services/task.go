@@ -13,8 +13,11 @@ import (
 	"github.com/go-resty/resty/v2"
 	"github.com/panjf2000/ants/v2"
 	"github.com/pkg/errors"
+	"github.com/wailsapp/wails/v2/pkg/runtime"
 
+	"misty/backend/enums"
 	"misty/backend/storages"
+	types2 "misty/backend/types"
 )
 
 type LinkType int
@@ -71,12 +74,20 @@ func (t *Task) downloadSong() error {
 	if err != nil {
 		return err
 	}
+	err = t.asyncDownload(s.DownloadItems)
+	if err != nil {
+		return err
+	}
 	return nil
 }
 
 func (t *Task) downloadAlbum() error {
 	a := NewAlbum(t.Link, t.ctx)
 	err := a.Fetch()
+	if err != nil {
+		return err
+	}
+	err = t.asyncDownload(a.DownloadItems)
 	if err != nil {
 		return err
 	}
@@ -87,7 +98,7 @@ func (t *Task) asyncDownload(items types.Slice[*DownloadItem]) error {
 	pref := t.store.Get()
 	pool, err := ants.NewPool(pref.MaxDownloads)
 	if err != nil {
-		return errors.WithMessage(err, "初始化下载失败，请重试")
+		return errors.WithMessage(err, "初始化下载失败")
 	}
 	defer pool.Release()
 
@@ -98,10 +109,21 @@ func (t *Task) asyncDownload(items types.Slice[*DownloadItem]) error {
 	wg := &sync.WaitGroup{}
 	items.ForEach(func(item *DownloadItem, i int) {
 		wg.Add(1)
-		pool.Submit(func() {
+		err := pool.Submit(func() {
 			defer wg.Done()
 
+			err := t.downloadFile(item.Link, item)
+			if err != nil {
+				// 发送通知
+				m := types2.NewMessage("下载失败", err.Error())
+				runtime.EventsEmit(t.ctx, enums.Errors.String(), m.String())
+			}
 		})
+		if err != nil {
+			// 发送通知
+			m := types2.NewMessage("创建下载任务失败", err.Error())
+			runtime.EventsEmit(t.ctx, enums.Errors.String(), m.String())
+		}
 	})
 
 	wg.Wait()
@@ -125,19 +147,23 @@ func (t *Task) downloadFile(url string, item *DownloadItem) error {
 	mp3File := filepath.Join(path, item.SaveFileName())
 	if fileutil.IsExist(mp3File) {
 		// 下载文件已经存在，发个通知
+		m := types2.NewMessage("文件已存在", fmt.Sprintf("%s 文件已经存在", item.FileName()))
+		runtime.EventsEmit(t.ctx, enums.Download.String(), m.String())
 		return nil
 	}
 	// 下载文件
+	m := types2.NewMessage("开始下载", fmt.Sprintf("开始下载文件 %s", item.FileName()))
+	runtime.EventsEmit(t.ctx, enums.Download.String(), m.String())
 	response, err := t.r.R().Get(url)
 	if err != nil {
-		return errors.WithMessage(err, "发送请求失败，请重试")
+		return errors.WithMessage(err, "发送请求失败")
 	}
 	if !response.IsSuccess() {
-		return errors.New("下载mp3文件失败，请重试")
+		return errors.New("下载mp3文件失败")
 	}
 	err = fileutil.WriteBytesToFile(mp3File, response.Body())
 	if err != nil {
-		return errors.WithMessage(err, "写入mp3文件失败，请重试")
+		return errors.WithMessage(err, "写入mp3文件失败")
 	}
 
 	err = t.writeTag(mp3File, item)
@@ -148,9 +174,11 @@ func (t *Task) downloadFile(url string, item *DownloadItem) error {
 }
 
 func (t *Task) writeTag(mp3File string, item *DownloadItem) error {
+	m := types2.NewMessage("写入标签", fmt.Sprintf("正在写入标签 %s", item.FileName()))
+	runtime.EventsEmit(t.ctx, enums.Download.String(), m.String())
 	open, err := id3v2.Open(mp3File, id3v2.Options{Parse: true})
 	if err != nil {
-		return errors.WithMessage(err, "读取mp3文件失败，请重试")
+		return errors.WithMessage(err, "读取mp3文件失败")
 	}
 	defer open.Close()
 
@@ -163,10 +191,10 @@ func (t *Task) writeTag(mp3File string, item *DownloadItem) error {
 	// 专辑封面图片
 	response, err := t.r.R().Get(item.CoverURL())
 	if err != nil {
-		return errors.WithMessage(err, "发送请求失败，请重试")
+		return errors.WithMessage(err, "发送请求失败")
 	}
 	if !response.IsSuccess() {
-		return errors.New("下载封面文件失败，请重试")
+		return errors.New("下载封面文件失败")
 	}
 	cover := id3v2.PictureFrame{
 		Encoding:    id3v2.EncodingUTF8,
@@ -180,7 +208,7 @@ func (t *Task) writeTag(mp3File string, item *DownloadItem) error {
 	// 保存
 	err = open.Save()
 	if err != nil {
-		return errors.WithMessage(err, "写入mp3标签失败，请重试")
+		return errors.WithMessage(err, "写入mp3标签失败")
 	}
 	return nil
 }

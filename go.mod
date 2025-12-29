@@ -3,11 +3,13 @@ module misty
 go 1.24.0
 
 require (
+	github.com/bogem/id3v2/v2 v2.1.4
 	github.com/caiknife/mp3lister v1.4.0
 	github.com/caiknife/ncmdl/v2 v2.3.1
 	github.com/duke-git/lancet/v2 v2.3.8
 	github.com/go-resty/resty/v2 v2.16.2
 	github.com/gocolly/colly/v2 v2.3.0
+	github.com/panjf2000/ants/v2 v2.10.0
 	github.com/pkg/errors v0.9.1
 	github.com/samber/lo v1.49.1
 	github.com/stretchr/testify v1.10.0
@@ -23,7 +25,6 @@ require (
 	github.com/antchfx/xpath v1.3.5 // indirect
 	github.com/bep/debounce v1.2.1 // indirect
 	github.com/bits-and-blooms/bitset v1.24.4 // indirect
-	github.com/bogem/id3v2/v2 v2.1.4 // indirect
 	github.com/davecgh/go-spew v1.1.1 // indirect
 	github.com/dromara/carbon/v2 v2.5.2 // indirect
 	github.com/go-ole/go-ole v1.3.0 // indirect
@@ -47,7 +48,6 @@ require (
 	github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421 // indirect
 	github.com/modern-go/reflect2 v1.0.2 // indirect
 	github.com/nlnwa/whatwg-url v0.6.2 // indirect
-	github.com/panjf2000/ants/v2 v2.10.0 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/pmezard/go-difflib v1.0.0 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect

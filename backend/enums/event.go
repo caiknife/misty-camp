@@ -3,9 +3,8 @@ package enums
 type Event string
 
 const (
-	TaskStart    Event = "task-start"
-	TaskFinish   Event = "task-finish"
-	FileDownload Event = "file-download"
+	Download Event = "download"
+	Errors   Event = "errors"
 )
 
 func (e Event) String() string {
@@ -16,7 +15,6 @@ var AllEvents = []struct {
 	Value  Event
 	TSName string
 }{
-	{TaskStart, "TaskStart"},
-	{TaskFinish, "TaskFinish"},
-	{FileDownload, "FileDownload"},
+	{Download, "Download"},
+	{Errors, "Errors"},
 }
