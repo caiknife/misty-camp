@@ -13,7 +13,15 @@ Misty Camp 是一个 BandCamp 专辑 / 单曲下载工具：输入 BandCamp 链�
 - Wails v3（`github.com/wailsapp/wails/v3`）
 - Go 1.27
 - Vue 3 + TypeScript + Vite
-- Element Plus / WindiCSS
+- 仿 Misty View 的 mist / midnight 双主题界面（标题栏、侧栏、状态栏）
+
+## 界面
+
+- **主题**：标题栏按钮在「跟随系统 → 亮色 → 暗色」之间循环，切换后底部 Toast 会提示当前主题；选择保存在 `localStorage` 的 `misty.themeMode`。
+- **语言（i18n）**：支持跟随系统，以及简体中文、繁體中文、English、日本語、Français、Deutsch、Español、Italiano、한국어；切换后 Toast 会以新语言显示当前语言，选择保存在 `misty.languageMode`。
+- **窗口**：大小、位置与最大化 / 全屏状态会写入系统配置目录下的
+  `misty-camp/window_state.json`（macOS 为 `~/Library/Application Support/misty-camp/window_state.json`），
+  下次启动自动恢复；`MISTY_CONFIG_DIR` 可临时覆盖该目录。显示器变化后会先把窗口拉回可见区域。
 
 ## 开发
 

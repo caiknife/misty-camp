@@ -28,8 +28,6 @@
     "src/**/*.d.ts",
     "src/**/*.tsx",
     "src/**/*.vue",
-    "bindings",
-    "auto-imports.d.ts",
-    "components.d.ts"
+    "bindings"
   ]
 }

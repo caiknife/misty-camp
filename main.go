@@ -14,7 +14,7 @@ import (
 //go:embed all:frontend/dist
 var assets embed.FS
 
-const appTitle = "Misty Camp - A BandCamp Download Tool"
+const appTitle = "Misty Camp - A Band Camp Download Tool"
 
 func init() {
 	// Register the event payload types. The binding generator uses these
@@ -43,14 +43,45 @@ func main() {
 		},
 	})
 
-	app.Window.NewWithOptions(application.WebviewWindowOptions{
+	// Restore the last normal window geometry when one is available. The
+	// restored position is checked against the current displays once the
+	// Wails runtime is ready.
+	stateStore := newWindowStateStore()
+	savedState, hasSavedState := stateStore.load()
+
+	initialWidth, initialHeight := initialWindowSize(defaultWindowWidth, defaultWindowHeight)
+	windowOptions := application.WebviewWindowOptions{
+		Name:             "main",
 		Title:            appTitle,
-		Width:            1024,
-		Height:           768,
+		Width:            initialWidth,
+		Height:           initialHeight,
+		MinWidth:         minWindowWidth,
+		MinHeight:        minWindowHeight,
 		InitialPosition:  application.WindowCentered,
-		BackgroundColour: application.NewRGB(27, 38, 54),
-		URL:              "/",
-	})
+		BackgroundColour: application.NewRGB(14, 15, 18),
+		Mac: application.MacWindow{
+			InvisibleTitleBarHeight: 52,
+			Backdrop:                application.MacBackdropTranslucent,
+			TitleBar:                application.MacTitleBarHiddenInset,
+		},
+		URL: "/",
+	}
+	if hasSavedState {
+		windowOptions.Width, windowOptions.Height = initialWindowSize(
+			max(savedState.Width, minWindowWidth),
+			max(savedState.Height, minWindowHeight),
+		)
+		windowOptions.InitialPosition = application.WindowXY
+		windowOptions.X = savedState.X
+		windowOptions.Y = savedState.Y
+	}
+
+	window := app.Window.NewWithOptions(windowOptions)
+
+	keeper := newWindowStateKeeper(window, stateStore, savedState)
+	keeper.watch(app)
+	app.OnShutdown(keeper.flush)
+	restoreWindowMode(app, window, savedState)
 
 	if err := app.Run(); err != nil {
 		log.Fatal(err)

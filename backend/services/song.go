@@ -67,7 +67,7 @@ func (s *Song) initCollector() {
 
 	s.c.OnRequest(func(r *colly.Request) {
 		ncmdl.AppLogger.Infoln("正在解析单曲", r.URL.String())
-		emit(enums.Download, "解析", fmt.Sprintf("正在解析专辑 %s", r.URL.String()))
+		emit(enums.Download, "解析", fmt.Sprintf("正在解析单曲 %s", r.URL.String()))
 	})
 
 	s.c.OnHTML("div#name-section", func(e *colly.HTMLElement) {

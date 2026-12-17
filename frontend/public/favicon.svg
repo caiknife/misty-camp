@@ -1,0 +1,125 @@
+<!-- Tent geometry adapted from Lucide's "tent" icon (ISC License); rescaled, recolored and combined with an original campfire for Misty Camp. -->
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <clipPath id="squircle">
+      <rect x="100" y="100" width="824" height="824" rx="186"/>
+    </clipPath>
+    <filter id="iconShadow" x="-20%" y="-20%" width="140%" height="150%">
+      <feGaussianBlur stdDeviation="28"/>
+    </filter>
+    <filter id="mistBlur" x="-25%" y="-50%" width="150%" height="200%">
+      <feGaussianBlur stdDeviation="20"/>
+    </filter>
+    <filter id="badgeGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="30"/>
+    </filter>
+    <filter id="glyphBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#3E6F62"/>
+      <stop offset="0.48" stop-color="#1B3D3A"/>
+      <stop offset="1" stop-color="#071518"/>
+    </linearGradient>
+    <radialGradient id="glowAurora" cx="0.25" cy="0.14" r="0.7">
+      <stop offset="0" stop-color="#E9F6AF" stop-opacity="0.42"/>
+      <stop offset="0.45" stop-color="#B7E896" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#72E6B4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowFern" cx="1" cy="1" r="0.6">
+      <stop offset="0" stop-color="#58DDD2" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#58DDD2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="badge" cx="0.34" cy="0.24" r="0.92">
+      <stop offset="0" stop-color="#35695A"/>
+      <stop offset="0.42" stop-color="#143532"/>
+      <stop offset="1" stop-color="#04100F"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E8FFD9" stop-opacity="0.9"/>
+      <stop offset="0.42" stop-color="#8EF0C2" stop-opacity="0.45"/>
+      <stop offset="0.78" stop-color="#5BE0BC" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#3D9E8C" stop-opacity="0.3"/>
+    </linearGradient>
+    <linearGradient id="glyphInk" x1="360" y1="340" x2="660" y2="650" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBFFE9"/>
+      <stop offset="0.55" stop-color="#CCFFE0"/>
+      <stop offset="1" stop-color="#84EDBB"/>
+    </linearGradient>
+    <linearGradient id="tentTint" x1="512" y1="342" x2="512" y2="646" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E4FFE9" stop-opacity="0.18"/>
+      <stop offset="0.55" stop-color="#8FF0C1" stop-opacity="0.08"/>
+      <stop offset="1" stop-color="#58C89B" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="flameInk" x1="512" y1="400" x2="512" y2="612" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFAD2"/>
+      <stop offset="0.55" stop-color="#FFE27A"/>
+      <stop offset="1" stop-color="#F4B765"/>
+    </linearGradient>
+    <linearGradient id="arrowInk" x1="512" y1="432" x2="512" y2="612" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.5" stop-color="#D8FFE4"/>
+      <stop offset="1" stop-color="#95F0BE"/>
+    </linearGradient>
+    <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="sparkleInk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFCE4"/>
+      <stop offset="1" stop-color="#FFE27D"/>
+    </linearGradient>
+    <linearGradient id="edgeRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.3"/>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="1" stop-color="#CFFFE6" stop-opacity="0.18"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="100" y="118" width="824" height="824" rx="186" fill="#00080A" opacity="0.42" filter="url(#iconShadow)"/>
+
+  <g clip-path="url(#squircle)">
+    <rect x="100" y="100" width="824" height="824" fill="url(#bg)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#glowAurora)"/>
+    <rect x="100" y="100" width="824" height="824" fill="url(#glowFern)"/>
+
+    <g filter="url(#mistBlur)" fill="none" stroke-linecap="round">
+      <path d="M-40 712 C 170 590 346 814 560 704 C 708 628 826 610 1090 690" stroke="#C9FFDE" stroke-opacity="0.18" stroke-width="92"/>
+      <path d="M-60 842 C 210 748 430 878 644 778 C 824 694 940 718 1090 794" stroke="#6FE4BD" stroke-opacity="0.14" stroke-width="122"/>
+      <path d="M-30 604 C 160 534 322 616 520 562 C 690 516 850 490 1080 570" stroke="#FFFFFF" stroke-opacity="0.07" stroke-width="52"/>
+    </g>
+
+    <circle cx="512" cy="526" r="292" fill="#7DE6B5" opacity="0.10" filter="url(#badgeGlow)"/>
+
+    <circle cx="512" cy="512" r="266" fill="url(#badge)"/>
+    <circle cx="512" cy="512" r="266" stroke="url(#rim)" stroke-width="5"/>
+    <circle cx="512" cy="512" r="246" stroke="#FFFFFF" stroke-opacity="0.09" stroke-width="2"/>
+    <circle cx="512" cy="512" r="228" stroke="#C6FFDE" stroke-opacity="0.28" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 16"/>
+    <path d="M512 258 A 254 254 0 0 1 701 353" stroke="url(#sheen)" stroke-width="10" stroke-linecap="round"/>
+
+    <g filter="url(#glyphBlur)" opacity="0.6">
+      <path d="M350.5 683 L550.5 349 M673.5 683 L473.5 349 M322 683 H702" fill="none" stroke="#60DCA4" stroke-width="29" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M512 400 C 531 444 570 482 570 530 C 570 576 544 608 512 612 C 480 608 454 576 454 530 C 454 504 464 480 480 458 C 484 478 496 482 502 470 C 508 452 510 424 512 400 Z" transform="translate(512 592) scale(0.68) translate(-512 -506)" fill="#FFE36F"/>
+    </g>
+
+    <circle cx="512" cy="592" r="118" fill="#FFE57C" opacity="0.16" filter="url(#badgeGlow)"/>
+    <path d="M512 414 L350.5 683 H673.5 Z" fill="url(#tentTint)"/>
+    <g fill="none" stroke="url(#glyphInk)" stroke-width="29" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M342 692 L552 332 M682 692 L472 332"/>
+      <path d="M312 692 H712"/>
+    </g>
+    <g transform="translate(512 592) scale(0.68) translate(-512 -506)">
+      <path d="M512 400 C 531 444 570 482 570 530 C 570 576 544 608 512 612 C 480 608 454 576 454 530 C 454 504 464 480 480 458 C 484 478 496 482 502 470 C 508 452 510 424 512 400 Z" fill="url(#flameInk)" stroke="url(#flameInk)" stroke-width="6" stroke-linejoin="round"/>
+      <path d="M512 502 C 522 524 544 544 544 566 C 544 590 530 604 512 608 C 494 604 480 590 480 566 C 480 550 494 530 512 502 Z" fill="#FFFBDF" opacity="0.9"/>
+    </g>
+
+    <g transform="translate(760 294)">
+      <path d="M0 -42 C8 -15 14 -8 42 0 C14 8 8 15 0 42 C-8 15 -14 8 -42 0 C-14 -8 -8 -15 0 -42Z" fill="url(#sparkleInk)" opacity="0.95"/>
+      <path d="M17 -52 C20 -41 24 -37 35 -34 C24 -31 20 -27 17 -16 C14 -27 10 -31 -1 -34 C10 -37 14 -41 17 -52Z" fill="#F8FFE9" opacity="0.72"/>
+    </g>
+    <circle cx="810" cy="248" r="5" fill="#DBFFE4" opacity="0.9"/>
+    <circle cx="727" cy="246" r="2.5" fill="#DBFFE4" opacity="0.55"/>
+  </g>
+
+  <rect x="101.5" y="101.5" width="821" height="821" rx="184.5" fill="none" stroke="url(#edgeRim)" stroke-width="3"/>
+</svg>
