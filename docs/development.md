@@ -27,6 +27,7 @@ Misty Camp 是一个 BandCamp 专辑 / 单曲下载工具：输入 BandCamp 页�
 ```text
 .
 ├── main.go                  # Wails v3 入口、嵌入前端资源、窗口选项
+├── version.go               # 从嵌入的 build/config.yml 读取版本号
 ├── window_state.go          # 窗口几何状态保存、恢复与多屏适配
 ├── backend/
 │   ├── enums/               # 下载 / 错误事件名
@@ -38,8 +39,8 @@ Misty Camp 是一个 BandCamp 专辑 / 单曲下载工具：输入 BandCamp 页�
 │   └── src/
 │       ├── layout.vue       # 标题栏 / 侧栏 / 状态栏 / Toast
 │       ├── pages/           # 下载页与设置页
-│       ├── components/      # Header / Menu / AppIcon
-│       ├── lib/             # theme / toast / downloads / preferences / errors
+│       ├── components/      # Header / Menu / AppIcon / UpdateDialog
+│       ├── lib/             # theme / toast / downloads / preferences / errors / updates
 │       ├── i18n/            # 9 种语言的 locales.json
 │       └── styles.css       # 主题变量与公共样式
 ├── docs/
@@ -71,6 +72,7 @@ Misty Camp 是一个 BandCamp 专辑 / 单曲下载工具：输入 BandCamp 页�
 | `backend/services/task.go` | 创建 HTTP 客户端、并发调度下载、流式写盘、写 ID3v2 标签、错误汇总 |
 | `backend/services/cover_cache.go` | 按封面 URL 做 single-flight 缓存，同专辑只请求一次封面 |
 | `backend/services/download.go` | `DownloadService` 绑定：开始下载、单任务互斥、打开下载目录 |
+| `backend/services/update.go` | 自动更新：平台识别、GitHub Releases provider、资源匹配、SHA-256 与 `UpdateService` 绑定 |
 | `backend/services/preference.go` | `PreferenceService` 绑定：读取、保存、恢复默认、选择目录 |
 | `backend/services/download_item.go` | 文件名校验、Windows 保留名处理、安全路径拼接 |
 | `backend/services/events.go` | 通过 `application.Event.Emit` 发送下载日志 / 错误事件 |
@@ -94,6 +96,16 @@ Misty Camp 是一个 BandCamp 专辑 / 单曲下载工具：输入 BandCamp 页�
 - 路径安全：元数据里的 `..`、路径分隔符、控制字符与 Windows 保留名都会被清理；额外使用 `safeJoin` 确保目标始终位于下载目录内。
 - ID3 标签：标题、艺人、专辑、曲目序号 `TRCK` 与 Front Cover 封面；优先使用响应的 Content-Type 作为封面 MIME。
 - 代理：支持 HTTP / HTTPS / SOCKS5，格式为 `协议://地址:端口`；启动任务前会校验代理 URL。
+
+### 自动更新
+
+- 版本号由 `version.go` 从嵌入的 `build/config.yml` 读取，和发布工作流写入的版本保持一致。
+- 使用 Wails v3 的 `app.Updater` 与 GitHub Releases provider（仓库 `caiknife/misty-camp`），通过 `updater.WindowNone` 关闭框架默认窗口并由应用自己的 `update-dialog.vue` 展示流程。
+- 前端 `frontend/src/lib/updates.ts` 在启动后自动调用 `UpdateService.CheckForUpdate()`；设置页的「软件更新」也可以手动检查。发现新版本后，用户确认才会下载，完成后点击「重启并更新」由 helper 替换程序并重启。
+- 按平台匹配发布资源：macOS 选 `*_mac_arm64.tar.gz` / `*_mac_intel.tar.gz`，Windows 选 `*_windows_arm64.zip` / `*_windows_x64.zip`，Linux 选 `*_linux_arm64.AppImage` / `*_linux_x64.AppImage`。
+- 每条发布工作流都会为当前平台生成 `SHA256SUMS_<platform>`（例如 `SHA256SUMS_mac_arm64`），并作为 GitHub provider 的 `ChecksumAsset`；下载后按其中的 SHA-256 摘要校验。
+- 下载与校验进度通过 `wails:updater:download-progress`、`verifying`、`installing` 等事件更新界面。
+- Linux 的自动更新只对 AppImage 版本启用（通过 `$APPIMAGE` 判断）；`.deb`、`.rpm` 与 Arch 包应通过发行版包管理器更新。
 
 ### 事件
 
@@ -151,7 +163,7 @@ go vet ./...
 cd frontend && npm run typecheck
 ```
 
-后端测试覆盖链接校验、页面解析、文件名校验、封面缓存、HTTP 重试、并发 worker、下载互斥、偏好存储与窗口状态等。前端当前以 TypeScript 类型检查和生产构建作为验证。
+后端测试覆盖链接校验、页面解析、文件名校验、封面缓存、HTTP 重试、并发 worker、下载互斥、更新平台映射与资源匹配、偏好存储与窗口状态等。前端当前以 TypeScript 类型检查和生产构建作为验证。
 
 ## 发布
 
@@ -160,5 +172,7 @@ GitHub Actions（`.github/workflows/release-macos.yml`、`.github/workflows/rele
 - **macOS**（Intel / Apple Silicon）：`Misty_Camp_Portable_<version>_mac_*.tar.gz`
 - **Windows**（x64 / ARM64）：`Misty_Camp_Portable_<version>_windows_*.zip`
 - **Linux**（x64 / ARM64）：在 Ubuntu 24.04（x64 使用 `ubuntu-24.04`，ARM64 使用 `ubuntu-24.04-arm`）安装 GTK4 / WebKitGTK 6.0 开发依赖后运行 `wails3 task package`，输出并上传 `Misty_Camp_<version>_linux_*.AppImage`、`.deb`、`.rpm` 与 `.pkg.tar.zst`。
+
+各工作流还会生成与平台对应的 `SHA256SUMS_<platform>` 校验文件，供应用内自动更新使用。
 
 应用图标与品牌设计见 [docs/brand/README.md](brand/README.md)。

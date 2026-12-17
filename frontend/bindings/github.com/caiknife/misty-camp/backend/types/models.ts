@@ -7,3 +7,18 @@ export interface Preference {
     "useProxy": boolean;
     "proxyUrl": string;
 }
+
+/**
+ * UpdateInfo is the frontend-facing description of the update check result.
+ * It intentionally exposes only the fields the update dialog needs, rather
+ * than leaking the internal updater provider metadata.
+ */
+export interface UpdateInfo {
+    "available": boolean;
+    "currentVersion": string;
+    "version": string;
+    "notes": string;
+    "publishedAt": string;
+    "size": number;
+    "artifact": string;
+}

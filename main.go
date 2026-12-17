@@ -25,8 +25,10 @@ func init() {
 }
 
 func main() {
+	version := appVersion()
 	prefService := services.NewPreferenceService()
 	downloadService := services.NewDownloadService()
+	updateService := services.NewUpdateService(version)
 
 	app := application.New(application.Options{
 		Name:        "Misty Camp",
@@ -34,6 +36,7 @@ func main() {
 		Services: []application.Service{
 			application.NewService(prefService),
 			application.NewService(downloadService),
+			application.NewService(updateService),
 		},
 		Assets: application.AssetOptions{
 			Handler: application.AssetFileServerFS(assets),
@@ -42,6 +45,13 @@ func main() {
 			ApplicationShouldTerminateAfterLastWindowClosed: true,
 		},
 	})
+
+	// Configure the GitHub Releases updater. On unsupported platforms (for
+	// example Linux builds that are not AppImages) the app still starts and
+	// the update check reports the reason.
+	if err := services.InitUpdater(app, version); err != nil {
+		log.Printf("自动更新初始化失败：%v", err)
+	}
 
 	// Restore the last normal window geometry when one is available. The
 	// restored position is checked against the current displays once the

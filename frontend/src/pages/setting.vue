@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import AppIcon from "@/components/AppIcon.vue";
 import { t } from "@/i18n";
 import { errorText } from "@/lib/errors";
@@ -10,8 +10,44 @@ import {
   savePreference,
 } from "@/lib/preferences";
 import { toast } from "@/lib/toast";
+import {
+  isUpdateBusy,
+  requestUpdateCheck,
+  restartForUpdate,
+  updateState,
+  updateStatusText,
+} from "@/lib/updates";
 
 const busy = ref(false);
+
+const updating = computed(() => isUpdateBusy());
+const updateStatus = computed(() => updateStatusText());
+const updateButtonLabel = computed(() => {
+  switch (updateState.phase) {
+    case "checking":
+      return t("update.checking");
+    case "downloading":
+      return t("update.downloading");
+    case "verifying":
+      return t("update.verifying");
+    case "installing":
+      return t("update.installing");
+    case "available":
+      return t("update.viewUpdate");
+    case "ready":
+      return t("update.restart");
+    default:
+      return t("settings.updateCheck");
+  }
+});
+
+function runUpdateAction() {
+  if (updateState.phase === "ready") {
+    void restartForUpdate();
+    return;
+  }
+  void requestUpdateCheck();
+}
 
 async function run(action: () => Promise<void>) {
   if (busy.value) return;
@@ -187,6 +223,32 @@ function stepMax(delta: number) {
         <div class="panel-foot proxy-note">
           <AppIcon name="info" :size="13" />
           <span>{{ t("settings.proxyNote") }}</span>
+        </div>
+      </section>
+
+      <section class="panel settings-panel update-panel">
+        <div class="panel-head update-panel-head">
+          <span class="panel-icon"><AppIcon name="rotate-ccw" :size="17" /></span>
+          <div class="panel-titles">
+            <h2 class="panel-title">{{ t("settings.updateTitle") }}</h2>
+            <p class="panel-desc">{{ t("settings.updateDescription") }}</p>
+          </div>
+          <button
+            class="secondary-btn update-check-btn"
+            type="button"
+            :disabled="updating"
+            @click="runUpdateAction"
+          >
+            <span v-if="updating" class="spinner update-check-spinner" aria-hidden="true"></span>
+            <AppIcon v-else name="rotate-ccw" :size="14" />
+            <span>{{ updateButtonLabel }}</span>
+          </button>
+        </div>
+        <div v-if="updateState.currentVersion || updateStatus" class="update-info">
+          <span v-if="updateState.currentVersion" class="update-current">
+            {{ t("update.currentVersion", { version: updateState.currentVersion }) }}
+          </span>
+          <span v-if="updateStatus" class="update-status">{{ updateStatus }}</span>
         </div>
       </section>
 
@@ -455,6 +517,42 @@ function stepMax(delta: number) {
 
 .proxy-note {
   margin-top: 10px;
+}
+
+.update-panel .panel-head {
+  margin-bottom: 0;
+}
+
+.update-panel .panel-titles {
+  flex: 1;
+}
+
+.update-check-btn {
+  flex: 0 0 auto;
+  margin-left: auto;
+}
+
+.update-check-spinner {
+  width: 14px;
+  height: 14px;
+  border-width: 2px;
+}
+
+.update-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--text-faint);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+.update-status {
+  color: var(--text-dim);
 }
 
 .settings-actions {

@@ -67,9 +67,17 @@ jobs:
         shell: bash
         run: tar -zcvf "Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.tar.gz" "misty-camp.app"
 
+      - name: Generate updater checksum
+        working-directory: ./bin
+        shell: bash
+        run: |
+          shasum -a 256 "Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.tar.gz" > "SHA256SUMS_${{ steps.normalise.outputs.platform }}"
+
       - name: Upload release asset (Portable)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          files: ./bin/Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.tar.gz
+          files: |
+            ./bin/Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.tar.gz
+            ./bin/SHA256SUMS_${{ steps.normalise.outputs.platform }}
           token: ${{ secrets.GITHUB_TOKEN }}

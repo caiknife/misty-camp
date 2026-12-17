@@ -67,9 +67,18 @@ jobs:
         run: |
           Compress-Archive -Path "bin/misty-camp.exe" -DestinationPath "bin/Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.zip"
 
+      - name: Generate updater checksum
+        shell: pwsh
+        run: |
+          $name = "Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.zip"
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath "bin/$name").Hash.ToLower()
+          Set-Content -Path "bin/SHA256SUMS_${{ steps.normalise.outputs.platform }}" -Value "$hash  $name" -Encoding ascii
+
       - name: Upload release asset (Portable)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          files: ./bin/Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.zip
+          files: |
+            ./bin/Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.zip
+            ./bin/SHA256SUMS_${{ steps.normalise.outputs.platform }}
           token: ${{ secrets.GITHUB_TOKEN }}

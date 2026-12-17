@@ -3,7 +3,9 @@
 
 import * as DownloadService from "./downloadservice.js";
 import * as PreferenceService from "./preferenceservice.js";
+import * as UpdateService from "./updateservice.js";
 export {
     DownloadService,
-    PreferenceService
+    PreferenceService,
+    UpdateService
 };

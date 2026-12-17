@@ -23,6 +23,7 @@ Misty Camp è un downloader BandCamp local-first. Incolla l’URL di una pagina 
 - **Supporto proxy**: proxy HTTP / HTTPS / SOCKS5.
 - **Aspetto configurabile**: chiaro / scuro / segue il sistema; nove lingue: English, 简体中文, 繁體中文, 日本語, Français, Deutsch, Español, Italiano, 한국어.
 - **Memoria della finestra**: al lancio successivo ripristina dimensioni, posizione e stato massimizzato / schermo intero.
+- **Aggiornamenti automatici**: controlla GitHub Releases all’avvio e dalle Impostazioni, verifica il download con SHA-256 e si riavvia nella nuova versione.
 
 ## Download e installazione
 
@@ -118,6 +119,12 @@ Apri le Impostazioni dalla barra laterale sinistra. Dopo le modifiche fai clic s
 ### Ripristina predefiniti
 
 Ripristina predefiniti ripristina e salva subito: la cartella di download torna a quella predefinita, i download simultanei tornano a 10, il proxy si disattiva e il suo indirizzo viene cancellato.
+
+### Aggiornamenti software
+
+La sezione Aggiornamenti software delle Impostazioni mostra la versione attuale e il pulsante Cerca aggiornamenti. Misty Camp controlla automaticamente anche all’avvio. Quando trova una nuova versione, la finestra mostra le note di rilascio. Scegli Scarica e installa, poi Riavvia e aggiorna; il pacchetto scaricato viene verificato con il checksum SHA-256 prima dell’installazione.
+
+Su Linux l’aggiornamento integrato è supportato solo per la versione AppImage. Se hai installato il pacchetto `.deb`, `.rpm` o Arch, aggiornalo tramite il gestore di pacchetti.
 
 ## Aspetto e lingua
 

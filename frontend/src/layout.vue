@@ -2,14 +2,17 @@
 import { onMounted } from "vue";
 import Header from "@/components/header.vue";
 import Menu from "@/components/menu.vue";
+import UpdateDialog from "@/components/update-dialog.vue";
 import { t } from "@/i18n";
 import { downloading, initDownloadEvents } from "@/lib/downloads";
 import { errorText } from "@/lib/errors";
 import { loadPreference, preference } from "@/lib/preferences";
 import { dismissToast, toast, toastState } from "@/lib/toast";
+import { initUpdates, updateState } from "@/lib/updates";
 
 onMounted(async () => {
   initDownloadEvents();
+  initUpdates();
   try {
     await loadPreference();
   } catch (error) {
@@ -50,7 +53,7 @@ function runToastAction() {
         {{ preference.currentDownloadPath }}
       </span>
       <span v-if="preference.currentDownloadPath" class="dot-sep">·</span>
-      <span>v1.0.0</span>
+      <span v-if="updateState.currentVersion">v{{ updateState.currentVersion }}</span>
     </footer>
 
     <transition name="toast">
@@ -75,6 +78,8 @@ function runToastAction() {
         </span>
       </div>
     </transition>
+
+    <UpdateDialog />
   </div>
 </template>
 

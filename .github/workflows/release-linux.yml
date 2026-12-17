@@ -98,6 +98,16 @@ jobs:
           mv "bin/misty-camp.pkg.tar.zst" "bin/${prefix}.pkg.tar.zst"
           ls -lh bin/"${prefix}".*
 
+      - name: Generate updater checksum
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ steps.normalise.outputs.version }}"
+          platform="${{ matrix.platform }}"
+          prefix="Misty_Camp_${version}_${platform}"
+          cd bin
+          sha256sum "${prefix}.AppImage" "${prefix}.deb" "${prefix}.rpm" "${prefix}.pkg.tar.zst" > "SHA256SUMS_${platform}"
+
       - name: Upload release assets
         uses: softprops/action-gh-release@v2
         with:
@@ -108,4 +118,5 @@ jobs:
             ./bin/Misty_Camp_${{ steps.normalise.outputs.version }}_${{ matrix.platform }}.deb
             ./bin/Misty_Camp_${{ steps.normalise.outputs.version }}_${{ matrix.platform }}.rpm
             ./bin/Misty_Camp_${{ steps.normalise.outputs.version }}_${{ matrix.platform }}.pkg.tar.zst
+            ./bin/SHA256SUMS_${{ matrix.platform }}
           token: ${{ secrets.GITHUB_TOKEN }}
