@@ -75,12 +75,27 @@ export function localizeDownloadLog(entry: DownloadLog): DownloadLog {
   }
 }
 
+export async function openDownloadDirectory() {
+  try {
+    await DownloadService.OpenDownloadDirectory()
+  } catch (error) {
+    toast(errorText(error), 'error')
+  }
+}
+
 export async function startDownload(url: string) {
   if (downloading.value) return
   downloading.value = true
   try {
     await DownloadService.StartDownload(url)
-    toast(t('download.success'), 'success')
+    toast(t('download.success'), 'success', {
+      duration: 10_000,
+      showCountdown: true,
+      action: {
+        label: t('download.openDirectory'),
+        run: openDownloadDirectory,
+      },
+    })
   } catch (error) {
     toast(errorText(error), 'error')
   } finally {

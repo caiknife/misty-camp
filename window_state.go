@@ -251,6 +251,10 @@ func (k *windowStateKeeper) save(state windowState) {
 // safe to call on the shutdown path (and during WindowClosing).
 func (k *windowStateKeeper) flush() {
 	k.mu.Lock()
+	if k.timer != nil {
+		k.timer.Stop()
+		k.timer = nil
+	}
 	state := k.state
 	k.mu.Unlock()
 	if !state.valid() {

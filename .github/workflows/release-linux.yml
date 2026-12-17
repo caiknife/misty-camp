@@ -1,0 +1,111 @@
+name: Release Linux App
+
+on:
+  push:
+    tags:
+      - 'v*'  # 仅在推送类似 v1.0.0 的标签时触发
+
+jobs:
+  release:
+    name: Release Linux App (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    permissions:
+      contents: write  # 允许写入内容，如创建Release或推送代码
+      packages: write  # 允许写入包（如果需要发布到GitHub Packages）
+      issues: read     # 仅允许读取议题
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+            platform: linux_x64
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+            platform: linux_arm64
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Normalise tags
+        id: normalise
+        shell: bash
+        run: |
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Go
+        uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Linux build dependencies
+        shell: bash
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential pkg-config \
+            libgtk-4-dev libwebkitgtk-6.0-dev libwayland-dev \
+            desktop-file-utils
+
+      - name: Install Wails v3 CLI
+        shell: bash
+        run: go install github.com/wailsapp/wails/v3/cmd/wails3@v3.1.0
+
+      - name: Apply release version
+        shell: bash
+        run: |
+          sed -i -E "s/^(  version: )\"[^\"]+\"/\1\"${{ steps.normalise.outputs.version }}\"/" build/config.yml
+          cd build
+          wails3 update build-assets -name "misty-camp" -binaryname "misty-camp" -config config.yml -dir .
+
+      - name: Build and package Linux app
+        shell: bash
+        env:
+          GOOS: linux
+          GOARCH: ${{ matrix.arch }}
+          # nfpm expands these placeholders in build/linux/nfpm/nfpm.yaml.
+          GIT_COMMITTER_NAME: "github-actions[bot]"
+          GIT_COMMITTER_EMAIL: "41898282+github-actions[bot]@users.noreply.github.com"
+        run: wails3 task package ARCH=${{ matrix.arch }}
+
+      - name: Rename release artifacts
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ steps.normalise.outputs.version }}"
+          platform="${{ matrix.platform }}"
+          prefix="Misty_Camp_${version}_${platform}"
+
+          shopt -s nullglob
+          appimages=(bin/misty-camp-*.AppImage)
+          if [ "${#appimages[@]}" -ne 1 ]; then
+            echo "Expected exactly one AppImage in bin, found ${#appimages[@]}"
+            ls -lh bin
+            exit 1
+          fi
+
+          mv "${appimages[0]}" "bin/${prefix}.AppImage"
+          mv "bin/misty-camp.deb" "bin/${prefix}.deb"
+          mv "bin/misty-camp.rpm" "bin/${prefix}.rpm"
+          mv "bin/misty-camp.pkg.tar.zst" "bin/${prefix}.pkg.tar.zst"
+          ls -lh bin/"${prefix}".*
+
+      - name: Upload release assets
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          fail_on_unmatched_files: true
+          files: |
+            ./bin/Misty_Camp_${{ steps.normalise.outputs.version }}_${{ matrix.platform }}.AppImage
+            ./bin/Misty_Camp_${{ steps.normalise.outputs.version }}_${{ matrix.platform }}.deb
+            ./bin/Misty_Camp_${{ steps.normalise.outputs.version }}_${{ matrix.platform }}.rpm
+            ./bin/Misty_Camp_${{ steps.normalise.outputs.version }}_${{ matrix.platform }}.pkg.tar.zst
+          token: ${{ secrets.GITHUB_TOKEN }}

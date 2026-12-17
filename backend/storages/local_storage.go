@@ -1,52 +1,65 @@
 package storages
 
 import (
+	"fmt"
 	"os"
-	"path"
 	"path/filepath"
-
-	"github.com/duke-git/lancet/v2/fileutil"
 )
 
+// localStorage is a tiny JSON document location. Writes go to a temporary
+// file in the same directory and are atomically renamed into place, so a
+// crashed or concurrent read can never observe a half-written document.
 type localStorage struct {
-	ConfPath string
+	path string
 }
 
-func NewLocalStorage(fileName string) *localStorage {
-	dir, _ := os.UserHomeDir()
-	confDir := path.Join(dir, ".misty")
-	if !fileutil.IsExist(confDir) {
-		_ = fileutil.CreateDir(confDir)
+func newLocalStorage(fileName string) *localStorage {
+	dir, err := os.UserHomeDir()
+	if err != nil || dir == "" {
+		dir = os.TempDir()
 	}
-	return &localStorage{ConfPath: filepath.Join(confDir, fileName)}
+	return &localStorage{path: filepath.Join(dir, ".misty", fileName)}
 }
 
-func (l *localStorage) Load() ([]byte, error) {
-	file, err := os.ReadFile(l.ConfPath)
+func (l *localStorage) load() ([]byte, error) {
+	return os.ReadFile(l.path)
+}
+
+func (l *localStorage) store(data []byte) error {
+	dir := filepath.Dir(l.path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return fmt.Errorf("create config directory: %w", err)
+	}
+
+	tmp, err := os.CreateTemp(dir, ".misty-*.tmp")
 	if err != nil {
-		return nil, err
+		return fmt.Errorf("create temporary config file: %w", err)
 	}
-	return file, nil
-}
-
-func (l *localStorage) Store(data []byte) error {
-	dir := path.Dir(l.ConfPath)
-	if err := ensureDirExists(dir); err != nil {
-		return err
-	}
-	if err := fileutil.WriteBytesToFile(l.ConfPath, data); err != nil {
-		return err
-	}
-	return nil
-}
-
-func ensureDirExists(path string) error {
-	exist := fileutil.IsExist(path)
-	if !exist {
-		err := fileutil.CreateDir(path)
-		if err != nil {
-			return err
+	tmpName := tmp.Name()
+	cleanup := true
+	defer func() {
+		if cleanup {
+			_ = os.Remove(tmpName)
 		}
+	}()
+
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		return fmt.Errorf("write config file: %w", err)
 	}
+	if err := tmp.Sync(); err != nil {
+		_ = tmp.Close()
+		return fmt.Errorf("sync config file: %w", err)
+	}
+	if err := tmp.Close(); err != nil {
+		return fmt.Errorf("close config file: %w", err)
+	}
+	if err := os.Chmod(tmpName, 0o644); err != nil {
+		return fmt.Errorf("set config file permissions: %w", err)
+	}
+	if err := os.Rename(tmpName, l.path); err != nil {
+		return fmt.Errorf("replace config file: %w", err)
+	}
+	cleanup = false
 	return nil
 }

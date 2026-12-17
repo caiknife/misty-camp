@@ -6,7 +6,7 @@ import { t } from "@/i18n";
 import { downloading, initDownloadEvents } from "@/lib/downloads";
 import { errorText } from "@/lib/errors";
 import { loadPreference, preference } from "@/lib/preferences";
-import { toast, toastState } from "@/lib/toast";
+import { dismissToast, toast, toastState } from "@/lib/toast";
 
 onMounted(async () => {
   initDownloadEvents();
@@ -16,6 +16,13 @@ onMounted(async () => {
     toast(errorText(error), "error");
   }
 });
+
+function runToastAction() {
+  const action = toastState.action;
+  if (!action) return;
+  dismissToast();
+  void action.run();
+}
 </script>
 
 <template>
@@ -54,7 +61,18 @@ onMounted(async () => {
         role="status"
         aria-live="polite"
       >
-        {{ toastState.text }}
+        <span class="toast-text">{{ toastState.text }}</span>
+        <button
+          v-if="toastState.action"
+          class="toast-action"
+          type="button"
+          @click="runToastAction"
+        >
+          {{ toastState.action.label }}
+        </button>
+        <span v-if="toastState.showCountdown" class="toast-countdown">
+          {{ t("toast.closesIn", { seconds: toastState.countdown }) }}
+        </span>
       </div>
     </transition>
   </div>
@@ -133,7 +151,12 @@ onMounted(async () => {
   left: 50%;
   bottom: 44px;
   z-index: 100;
-  max-width: 70vw;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px 10px;
+  max-width: min(70vw, 560px);
   padding: 9px 14px;
   border: 1px solid var(--line-strong);
   border-radius: 10px;
@@ -144,6 +167,10 @@ onMounted(async () => {
   transform: translateX(-50%);
 }
 
+.toast-text {
+  min-width: 0;
+}
+
 .toast.error {
   border-color: var(--danger-bg);
   color: var(--danger-text);
@@ -151,6 +178,35 @@ onMounted(async () => {
 
 .toast.success {
   border-color: var(--accent-border);
+}
+
+.toast-action {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border: 1px solid var(--accent-border);
+  border-radius: 7px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.toast-action:hover {
+  border-color: var(--accent-border-strong);
+  background: var(--accent-soft-hover);
+  color: var(--accent-text-hover);
+}
+
+.toast-countdown {
+  color: var(--text-faint);
+  font-size: 10.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .toast-enter-active,

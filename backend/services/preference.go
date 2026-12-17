@@ -1,7 +1,9 @@
 package services
 
 import (
+	"errors"
 	"os"
+	"strings"
 
 	"github.com/wailsapp/wails/v3/pkg/application"
 
@@ -39,13 +41,24 @@ func (ps *PreferenceService) DefaultPreference() (string, error) {
 }
 
 func (ps *PreferenceService) SelectDownloadPath() (string, error) {
-	userDir, _ := os.UserHomeDir()
-	dialog := application.Get().Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+	app := application.Get()
+	if app == nil || app.Dialog == nil {
+		return "", errors.New("dialog is not available")
+	}
+
+	// Open the dialog in the folder currently configured for downloads when
+	// possible, instead of always starting at the home directory.
+	startDir := strings.TrimSpace(ps.store.Get().CurrentDownloadPath)
+	if info, err := os.Stat(startDir); err != nil || !info.IsDir() {
+		startDir, _ = os.UserHomeDir()
+	}
+
+	dialog := app.Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
 		CanChooseDirectories: true,
 		CanChooseFiles:       false,
 		CanCreateDirectories: true,
-		Title:                "请选择下载路径", // 设置对话框标题
-		Directory:            userDir,
+		Title:                "请选择下载路径",
+		Directory:            startDir,
 	})
 	return dialog.PromptForSingleSelection()
 }

@@ -10,6 +10,15 @@
 // @ts-ignore: Unused imports
 import { Call as $Call, CancellablePromise as $CancellablePromise } from "@wailsio/runtime";
 
+/**
+ * OpenDownloadDirectory opens the configured download folder in the system
+ * file manager. The folder is created first so the button also works on a
+ * fresh install where no download has happened yet.
+ */
+export function OpenDownloadDirectory(): $CancellablePromise<string> {
+    return $Call.ByID(3125493879);
+}
+
 export function StartDownload(url: string): $CancellablePromise<string> {
     return $Call.ByID(431514040, url);
 }

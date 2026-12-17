@@ -68,7 +68,7 @@ jobs:
           Compress-Archive -Path "bin/misty-camp.exe" -DestinationPath "bin/Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.zip"
 
       - name: Upload release asset (Portable)
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
           files: ./bin/Misty_Camp_Portable_${{ steps.normalise.outputs.version }}_${{ steps.normalise.outputs.platform }}.zip

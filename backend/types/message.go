@@ -1,9 +1,8 @@
 package types
 
 import (
+	"encoding/json"
 	"time"
-
-	"github.com/caiknife/mp3lister/lib/fjson"
 )
 
 type Message struct {
@@ -13,8 +12,11 @@ type Message struct {
 }
 
 func (m *Message) String() string {
-	toString, _ := fjson.MarshalToString(m)
-	return toString
+	data, err := json.Marshal(m)
+	if err != nil {
+		return "{}"
+	}
+	return string(data)
 }
 
 func NewMessage(title, message string) *Message {

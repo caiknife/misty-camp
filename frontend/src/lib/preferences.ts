@@ -23,6 +23,9 @@ export async function loadPreference() {
 
 export async function savePreference() {
   await PreferenceService.SavePreference(preference)
+  // The backend normalizes values (for example clamps maxDownloads), so read
+  // the persisted copy back to keep the form in sync.
+  await loadPreference()
 }
 
 export async function restoreDefaultPreference() {

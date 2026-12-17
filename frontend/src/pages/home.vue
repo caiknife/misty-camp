@@ -7,6 +7,7 @@ import {
   downloadLogs,
   downloading,
   localizeDownloadLog,
+  openDownloadDirectory,
   startDownload,
 } from "@/lib/downloads";
 import { formatLogTime } from "@/lib/format";
@@ -101,10 +102,16 @@ function formatTime(value: string): string {
             {{ preference.currentDownloadPath || "—" }}
           </span>
         </div>
-        <router-link class="ghost-btn" to="/setting">
-          <span>{{ t("download.openSettings") }}</span>
-          <AppIcon name="arrow-right" :size="12" />
-        </router-link>
+        <div class="path-actions">
+          <button class="ghost-btn" type="button" @click="openDownloadDirectory">
+            <AppIcon name="folder" :size="13" />
+            <span>{{ t("download.openDirectory") }}</span>
+          </button>
+          <router-link class="ghost-btn" to="/setting">
+            <span>{{ t("download.openSettings") }}</span>
+            <AppIcon name="arrow-right" :size="12" />
+          </router-link>
+        </div>
       </section>
 
       <section class="panel log-panel">
@@ -298,6 +305,14 @@ function formatTime(value: string): string {
   font-size: 12px;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.path-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .path-card .ghost-btn {
