@@ -1,7 +1,6 @@
 package services
 
 import (
-	"context"
 	"fmt"
 
 	"github.com/caiknife/mp3lister/lib/fjson"
@@ -10,11 +9,9 @@ import (
 	"github.com/gocolly/colly/v2"
 	"github.com/pkg/errors"
 	"github.com/samber/lo"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"misty/backend/enums"
-	"misty/backend/storages"
-	types2 "misty/backend/types"
+	"github.com/caiknife/misty-camp/backend/enums"
+	"github.com/caiknife/misty-camp/backend/storages"
 )
 
 type Song struct {
@@ -26,7 +23,6 @@ type Song struct {
 	DownloadItems types.Slice[*DownloadItem] `json:"download_items"`
 
 	c     *colly.Collector
-	ctx   context.Context
 	store *storages.PreferenceStorage
 }
 
@@ -35,11 +31,9 @@ func (s *Song) String() string {
 	return toString
 }
 
-func NewSong(link string, ctx context.Context) *Song {
+func NewSong(link string) *Song {
 	song := &Song{
-		ctx:   ctx,
-		store: storages.NewPreferenceStorage(),
-
+		store:         storages.NewPreferenceStorage(),
 		URL:           link,
 		DownloadItems: types.Slice[*DownloadItem]{},
 	}
@@ -73,8 +67,7 @@ func (s *Song) initCollector() {
 
 	s.c.OnRequest(func(r *colly.Request) {
 		ncmdl.AppLogger.Infoln("正在解析单曲", r.URL.String())
-		m := types2.NewMessage("解析", fmt.Sprintf("正在解析专辑 %s", r.URL.String()))
-		runtime.EventsEmit(s.ctx, enums.Download.String(), m.String())
+		emit(enums.Download, "解析", fmt.Sprintf("正在解析专辑 %s", r.URL.String()))
 	})
 
 	s.c.OnHTML("div#name-section", func(e *colly.HTMLElement) {

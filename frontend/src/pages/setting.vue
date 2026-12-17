@@ -1,73 +1,72 @@
-<script setup>
-import {onMounted, reactive} from "vue";
-import {
-  DefaultPreference,
-  GetPreference,
-  SavePreference,
-  SelectDownloadPath
-} from "wailsjs/go/services/preferenceService";
-import {message, notification} from "@/utils/message.js";
+<script setup lang="ts">
+import { onMounted, reactive } from "vue";
 
-const pref = reactive({
+import { PreferenceService } from "../../bindings/github.com/caiknife/misty-camp/backend/services";
+import type { Preference } from "../../bindings/github.com/caiknife/misty-camp/backend/types/models";
+import { message, notification } from "@/utils/message";
+
+const pref = reactive<Preference>({
   currentDownloadPath: "",
   maxDownloads: 10,
   useProxy: false,
   proxyUrl: "",
-})
+});
 
 const loading = reactive({
-  savePref: false
-})
+  savePref: false,
+});
 
 const selectDownloadPath = async () => {
   try {
-    let path = await SelectDownloadPath()
-    pref.currentDownloadPath = path ? path : pref.currentDownloadPath
+    const path = await PreferenceService.SelectDownloadPath();
+    pref.currentDownloadPath = path ? path : pref.currentDownloadPath;
   } catch (error) {
-    message(error)
+    message(error);
   }
-}
+};
 
 const defaultPreference = async () => {
-  loading.savePref = true
+  loading.savePref = true;
   try {
-    let resp = await DefaultPreference()
-    await getPreference()
-    notification("配置还原成功")
+    await PreferenceService.DefaultPreference();
+    await getPreference();
+    notification("配置还原成功");
   } catch (error) {
-    message(error)
+    message(error);
   } finally {
-    loading.savePref = false
+    loading.savePref = false;
   }
-}
+};
 
 const savePreference = async () => {
-  loading.savePref = true
+  loading.savePref = true;
   try {
-    let resp = await SavePreference(pref)
-    notification("配置保存成功")
+    await PreferenceService.SavePreference(pref);
+    notification("配置保存成功");
   } catch (error) {
-    message(error)
+    message(error);
   } finally {
-    loading.savePref = false
+    loading.savePref = false;
   }
-}
+};
 
 const getPreference = async () => {
-  loading.savePref = true
+  loading.savePref = true;
   try {
-    let resp = await GetPreference()
-    Object.assign(pref, resp)
+    const resp = await PreferenceService.GetPreference();
+    if (resp) {
+      Object.assign(pref, resp);
+    }
   } catch (error) {
-    message(error)
+    message(error);
   } finally {
-    loading.savePref = false
+    loading.savePref = false;
   }
-}
+};
 
 onMounted(async () => {
-  await getPreference()
-})
+  await getPreference();
+});
 </script>
 
 <template>

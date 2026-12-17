@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Name=Misty Camp
+Comment=Misty Camp - A BandCamp Download Tool
+# The Exec line includes %u to pass the URL to the application
+Exec=/usr/local/bin/misty-camp %u
+Terminal=false
+Type=Application
+Icon=misty-camp
+Categories=Utility;
+StartupWMClass=misty-camp
+
+ 

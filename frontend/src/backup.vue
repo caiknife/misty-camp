@@ -334,7 +334,7 @@
   <router-view></router-view>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import {reactive, ref} from 'vue'
 import {Download, FolderOpened, Refresh} from '@element-plus/icons-vue'
 import appLogo from "@/assets/images/appicon.png"

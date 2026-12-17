@@ -5,7 +5,7 @@ import (
 
 	"github.com/caiknife/mp3lister/lib/fjson"
 
-	"misty/backend/types"
+	"github.com/caiknife/misty-camp/backend/types"
 )
 
 type PreferenceStorage struct {

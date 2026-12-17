@@ -1,34 +1,14 @@
 package services
 
-import (
-	"context"
+// DownloadService exposes download operations to the frontend.
+type DownloadService struct{}
 
-	"misty/backend/storages"
-)
-
-type downloadService struct {
-	store *storages.PreferenceStorage
-	ctx   context.Context
+func NewDownloadService() *DownloadService {
+	return &DownloadService{}
 }
 
-var download *downloadService
-
-func init() {
-	download = &downloadService{
-		store: storages.NewPreferenceStorage(),
-	}
-}
-
-func Download() *downloadService {
-	return download
-}
-
-func (ds *downloadService) start(ctx context.Context) {
-	ds.ctx = ctx
-}
-
-func (ds *downloadService) StartDownload(url string) (string, error) {
-	task, err := NewTask(url, ds.ctx)
+func (ds *DownloadService) StartDownload(url string) (string, error) {
+	task, err := NewTask(url)
 	if err != nil {
 		return "", err
 	}

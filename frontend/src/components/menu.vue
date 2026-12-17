@@ -1,17 +1,19 @@
-<script setup>
-import {HomeFilled, Tools} from "@element-plus/icons-vue";
-import {useRoute} from "vue-router";
-import {ref} from "vue";
+<script setup lang="ts">
+import { HomeFilled, Tools } from "@element-plus/icons-vue";
+import { useRoute } from "vue-router";
+import { ref } from "vue";
 
-const route = useRoute()
-const activeIndex = ref(route.path)
+const route = useRoute();
+const activeIndex = ref(route.path);
 
-defineProps({
-  isCollapsed: {
-    type: Boolean,
-    default: false
+withDefaults(
+  defineProps<{
+    isCollapsed?: boolean;
+  }>(),
+  {
+    isCollapsed: false,
   }
-})
+);
 </script>
 
 <template>

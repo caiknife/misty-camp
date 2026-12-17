@@ -1,3 +1,6 @@
+.task
+.wails
+bin
 build/bin
 frontend/dist
 frontend/node_modules

@@ -1,7 +1,6 @@
 package services
 
 import (
-	"context"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -13,11 +12,9 @@ import (
 	"github.com/go-resty/resty/v2"
 	"github.com/panjf2000/ants/v2"
 	"github.com/pkg/errors"
-	"github.com/wailsapp/wails/v2/pkg/runtime"
 
-	"misty/backend/enums"
-	"misty/backend/storages"
-	types2 "misty/backend/types"
+	"github.com/caiknife/misty-camp/backend/enums"
+	"github.com/caiknife/misty-camp/backend/storages"
 )
 
 type LinkType int
@@ -32,11 +29,10 @@ type Task struct {
 	Link     string   `json:"link"`
 
 	store *storages.PreferenceStorage
-	ctx   context.Context
 	r     *resty.Client
 }
 
-func NewTask(link string, ctx context.Context) (*Task, error) {
+func NewTask(link string) (*Task, error) {
 	var linkType LinkType
 	switch {
 	case IsSongLink(link):
@@ -50,7 +46,6 @@ func NewTask(link string, ctx context.Context) (*Task, error) {
 		LinkType: linkType,
 		Link:     link,
 
-		ctx:   ctx,
 		r:     resty.New(),
 		store: storages.NewPreferenceStorage(),
 	}
@@ -70,7 +65,7 @@ func (t *Task) Start() error {
 }
 
 func (t *Task) downloadSong() error {
-	s := NewSong(t.Link, t.ctx)
+	s := NewSong(t.Link)
 	err := s.Fetch()
 	if err != nil {
 		return err
@@ -83,7 +78,7 @@ func (t *Task) downloadSong() error {
 }
 
 func (t *Task) downloadAlbum() error {
-	a := NewAlbum(t.Link, t.ctx)
+	a := NewAlbum(t.Link)
 	err := a.Fetch()
 	if err != nil {
 		return err
@@ -116,14 +111,12 @@ func (t *Task) asyncDownload(items types.Slice[*DownloadItem]) error {
 			err := t.downloadFile(item.Link, item)
 			if err != nil {
 				// 发送通知
-				m := types2.NewMessage("下载失败", err.Error())
-				runtime.EventsEmit(t.ctx, enums.Errors.String(), m.String())
+				emit(enums.Errors, "下载失败", err.Error())
 			}
 		})
 		if err != nil {
 			// 发送通知
-			m := types2.NewMessage("创建下载任务失败", err.Error())
-			runtime.EventsEmit(t.ctx, enums.Errors.String(), m.String())
+			emit(enums.Errors, "创建下载任务失败", err.Error())
 		}
 	})
 
@@ -148,13 +141,11 @@ func (t *Task) downloadFile(url string, item *DownloadItem) error {
 	mp3File := filepath.Join(path, item.FileName())
 	if fileutil.IsExist(mp3File) {
 		// 下载文件已经存在，发个通知
-		m := types2.NewMessage("文件已存在", fmt.Sprintf("%s 文件已经存在", item.FileName()))
-		runtime.EventsEmit(t.ctx, enums.Download.String(), m.String())
+		emit(enums.Download, "文件已存在", fmt.Sprintf("%s 文件已经存在", item.FileName()))
 		return nil
 	}
 	// 下载文件
-	m := types2.NewMessage("开始下载", fmt.Sprintf("开始下载文件 %s", item.FileName()))
-	runtime.EventsEmit(t.ctx, enums.Download.String(), m.String())
+	emit(enums.Download, "开始下载", fmt.Sprintf("开始下载文件 %s", item.FileName()))
 	response, err := t.r.R().Get(url)
 	if err != nil {
 		return errors.WithMessage(err, "发送请求失败")
@@ -175,8 +166,7 @@ func (t *Task) downloadFile(url string, item *DownloadItem) error {
 }
 
 func (t *Task) writeTag(mp3File string, item *DownloadItem) error {
-	m := types2.NewMessage("写入标签", fmt.Sprintf("正在写入标签 %s", item.FileName()))
-	runtime.EventsEmit(t.ctx, enums.Download.String(), m.String())
+	emit(enums.Download, "写入标签", fmt.Sprintf("正在写入标签 %s", item.FileName()))
 	open, err := id3v2.Open(mp3File, id3v2.Options{Parse: true})
 	if err != nil {
 		return errors.WithMessage(err, "读取mp3文件失败")

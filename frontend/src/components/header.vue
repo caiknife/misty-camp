@@ -1,19 +1,22 @@
-<script setup>
-import {Expand, Fold} from "@element-plus/icons-vue";
+<script setup lang="ts">
+import { Expand, Fold } from "@element-plus/icons-vue";
 
-defineProps({
-  isCollapsed: {
-    type: Boolean,
-    default: false
+withDefaults(
+  defineProps<{
+    isCollapsed?: boolean;
+  }>(),
+  {
+    isCollapsed: false,
   }
-})
+);
 
-defineEmits(["toggle-collapse"])
-
+defineEmits<{
+  (event: "toggle-collapse"): void;
+}>();
 </script>
 <template>
   <div class="flex items-center space-x-4">
-    <div class="text-xl font-bold text-blue-600">MISTY</div>
+    <div class="text-xl font-bold text-blue-600">MISTY CAMP</div>
     <el-button link class="flex items-center justify-center w-8 h-8" @click="$emit('toggle-collapse')">
       <el-icon :size="20" class="text-gray-600">
         <component :is="isCollapsed ? Expand : Fold"/>

@@ -87,68 +87,78 @@
   </div>
 </template>
 
-<script setup>
-import {onMounted, onUnmounted, reactive, ref} from "vue";
-import {GetPreference} from "wailsjs/go/services/preferenceService";
-import {message, notification} from "@/utils/message.js";
-import {EventsOffAll, EventsOn} from "wailsjs/runtime/runtime.js";
-import {StartDownload} from "wailsjs/go/services/downloadService.js";
-import {enums} from "wailsjs/go/models.ts";
+<script setup lang="ts">
+import { onMounted, onUnmounted, reactive, ref } from "vue";
+import { Events } from "@wailsio/runtime";
 
-const downloadUrl = ref("")
+import { Download, Errors } from "../../bindings/events";
+import { DownloadService, PreferenceService } from "../../bindings/github.com/caiknife/misty-camp/backend/services";
+import { message, notification } from "@/utils/message";
 
-const downloadLogs = ref([
-  {title: "", message: "", time: ""},
-])
+interface DownloadLog {
+  title: string;
+  message: string;
+  time: string;
+}
+
+const downloadUrl = ref("");
+
+const downloadLogs = ref<DownloadLog[]>([]);
 
 const pref = reactive({
   currentDownloadPath: "",
-})
+});
 
 const loading = reactive({
   download: false,
-})
+});
+
+let offDownload: (() => void) | undefined;
+let offErrors: (() => void) | undefined;
 
 const getPreference = async () => {
   try {
-    let resp = await GetPreference()
-    Object.assign(pref, resp)
+    const resp = await PreferenceService.GetPreference();
+    if (resp) {
+      Object.assign(pref, resp);
+    }
   } catch (error) {
-    message(error)
+    message(error);
   }
-}
+};
 
 const startDownload = async () => {
-  downloadLogs.value = []
+  downloadLogs.value = [];
   loading.download = true;
   try {
-    let resp = await StartDownload(downloadUrl.value);
-    notification("下载成功")
+    await DownloadService.StartDownload(downloadUrl.value);
+    notification("下载成功");
   } catch (error) {
-    message(error)
+    message(error);
   } finally {
     loading.download = false;
   }
-}
+};
 
 onMounted(async () => {
-  downloadLogs.value = []
+  downloadLogs.value = [];
 
-  await getPreference()
+  await getPreference();
 
-  EventsOn(enums.Event.Download, (data) => {
-    let result = JSON.parse(data)
-    downloadLogs.value.push(result)
-  })
-  EventsOn(enums.Event.Errors, (data) => {
-    let result = JSON.parse(data)
-    message(result.message)
-  })
-})
+  offDownload = Events.On(Download, (event) => {
+    const result = JSON.parse(event.data) as DownloadLog;
+    downloadLogs.value.push(result);
+  });
+  offErrors = Events.On(Errors, (event) => {
+    const result = JSON.parse(event.data) as DownloadLog;
+    message(result.message);
+  });
+});
 
 onUnmounted(() => {
-  EventsOffAll()
-})
+  offDownload?.();
+  offErrors?.();
+});
 </script>
 
 <style scoped>

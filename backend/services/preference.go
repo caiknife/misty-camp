@@ -1,42 +1,31 @@
 package services
 
 import (
-	"context"
 	"os"
 
-	"github.com/wailsapp/wails/v2/pkg/runtime"
+	"github.com/wailsapp/wails/v3/pkg/application"
 
-	"misty/backend/storages"
-	"misty/backend/types"
+	"github.com/caiknife/misty-camp/backend/storages"
+	"github.com/caiknife/misty-camp/backend/types"
 )
 
-type preferenceService struct {
+// PreferenceService exposes the application preferences to the frontend.
+type PreferenceService struct {
 	store *storages.PreferenceStorage
-	ctx   context.Context
 }
 
-var pref *preferenceService
-
-func init() {
-	pref = &preferenceService{
+func NewPreferenceService() *PreferenceService {
+	return &PreferenceService{
 		store: storages.NewPreferenceStorage(),
 	}
 }
 
-func Preference() *preferenceService {
-	return pref
-}
-
-func (ps *preferenceService) start(ctx context.Context) {
-	ps.ctx = ctx
-}
-
-func (ps *preferenceService) GetPreference() (*types.Preference, error) {
+func (ps *PreferenceService) GetPreference() (*types.Preference, error) {
 	pref := ps.store.Get()
 	return pref, nil
 }
 
-func (ps *preferenceService) SavePreference(pref *types.Preference) (string, error) {
+func (ps *PreferenceService) SavePreference(pref *types.Preference) (string, error) {
 	err := ps.store.Set(pref)
 	if err != nil {
 		return "", err
@@ -44,20 +33,19 @@ func (ps *preferenceService) SavePreference(pref *types.Preference) (string, err
 	return "", nil
 }
 
-func (ps *preferenceService) DefaultPreference() (string, error) {
+func (ps *PreferenceService) DefaultPreference() (string, error) {
 	pref := ps.store.DefaultPreference()
 	return ps.SavePreference(pref)
 }
 
-func (ps *preferenceService) SelectDownloadPath() (string, error) {
+func (ps *PreferenceService) SelectDownloadPath() (string, error) {
 	userDir, _ := os.UserHomeDir()
-	dialog, err := runtime.OpenDirectoryDialog(ps.ctx, runtime.OpenDialogOptions{
-		Title: "请选择下载路径", // 设置对话框标题
-		// 可以设置默认打开的目录路径，例如：
-		DefaultDirectory: userDir,
+	dialog := application.Get().Dialog.OpenFileWithOptions(&application.OpenFileDialogOptions{
+		CanChooseDirectories: true,
+		CanChooseFiles:       false,
+		CanCreateDirectories: true,
+		Title:                "请选择下载路径", // 设置对话框标题
+		Directory:            userDir,
 	})
-	if err != nil {
-		return "", err
-	}
-	return dialog, nil
+	return dialog.PromptForSingleSelection()
 }

@@ -10,11 +10,3 @@ const (
 func (e Event) String() string {
 	return string(e)
 }
-
-var AllEvents = []struct {
-	Value  Event
-	TSName string
-}{
-	{Download, "Download"},
-	{Errors, "Errors"},
-}
